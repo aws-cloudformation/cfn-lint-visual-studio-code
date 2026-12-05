@@ -37,6 +37,100 @@
       ],
       "additionalProperties": false,
       "markdownDescription": "\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "ApiKeyCredentialProvider": {
+      "type": "object",
+      "description": "An API key credential provider used by a policy information provider to authenticate outbound requests.",
+      "properties": {
+        "Arn": {
+          "type": "string",
+          "description": "The ARN of the API key credential provider.",
+          "markdownDescription": "The ARN of the API key credential provider.\n\n---\n\nRequired: Yes  \nType: String  \nPattern: ^arn:([^:]*):([^:]*):([^:]*):([0-9]{12})?:(.+)$  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "Arn"
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "An API key credential provider used by a policy information provider to authenticate outbound requests.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "IamCredentials": {
+      "type": "object",
+      "description": "Marker indicating the policy information provider authenticates using the policy engine's IAM identity.",
+      "additionalProperties": false,
+      "markdownDescription": "Marker indicating the policy information provider authenticates using the policy engine's IAM identity.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "PolicyInformationProviderCredentialProvider": {
+      "type": "object",
+      "description": "The credential provider a policy information provider uses to authenticate outbound requests.",
+      "properties": {
+        "ApiKey": {
+          "$ref": "#/definitions/ApiKeyCredentialProvider"
+        },
+        "Iam": {
+          "$ref": "#/definitions/IamCredentials"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "ApiKey"
+          ]
+        },
+        {
+          "required": [
+            "Iam"
+          ]
+        }
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "The credential provider a policy information provider uses to authenticate outbound requests.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "PolicyInformationProviderConfiguration": {
+      "type": "object",
+      "description": "The configuration for a single policy information provider on the policy engine.",
+      "properties": {
+        "CredentialProvider": {
+          "$ref": "#/definitions/PolicyInformationProviderCredentialProvider"
+        },
+        "Url": {
+          "type": "string",
+          "description": "The HTTPS endpoint the policy information provider calls.",
+          "minLength": 1,
+          "maxLength": 2048,
+          "markdownDescription": "The HTTPS endpoint the policy information provider calls.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 2048  \nPattern: ^https://(?:[A-Za-z0-9.-]+|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]+)?(?:[/?#]\\S*)?$  \nUpdate requires: No interruption\n"
+        },
+        "Settings": {
+          "$ref": "#/definitions/PolicyInformationProviderSettings"
+        }
+      },
+      "required": [
+        "CredentialProvider"
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "The configuration for a single policy information provider on the policy engine.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "PolicyInformationProviderSettings": {
+      "type": "object",
+      "description": "Customer-configurable provider settings. windowSize is managed by the service and cannot be specified.",
+      "maxProperties": 10,
+      "patternProperties": {
+        "^(?!windowSize$)[a-z][A-Za-z0-9]{0,63}$": {}
+      },
+      "additionalProperties": false,
+      "markdownDescription": "Customer-configurable provider settings. windowSize is managed by the service and cannot be specified.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "PolicyInformationProviderConfigurations": {
+      "type": "object",
+      "description": "The policy information provider configurations on the policy engine, keyed by provider template id.",
+      "maxProperties": 7,
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9_]{0,47}$": {
+          "$ref": "#/definitions/PolicyInformationProviderConfiguration"
+        }
+      },
+      "additionalProperties": false,
+      "markdownDescription": "The policy information provider configurations on the policy engine, keyed by provider template id.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
     }
   },
   "properties": {
@@ -102,6 +196,11 @@
       "description": "Additional information about the policy engine status",
       "markdownDescription": "Additional information about the policy engine status\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\nRead only property: Yes"
     },
+    "PolicyInformationProviderConfiguration": {
+      "$ref": "#/definitions/PolicyInformationProviderConfigurations",
+      "description": "The policy information provider configurations associated with the policy engine, keyed by provider template id.",
+      "markdownDescription": "The policy information provider configurations associated with the policy engine, keyed by provider template id.\n\n---\n\nRequired: No  \nType:   \nUpdate requires: No interruption\n"
+    },
     "Tags": {
       "type": "array",
       "description": "A list of tags to assign to the policy engine.",
@@ -158,7 +257,13 @@
         "kms:DescribeKey",
         "kms:GenerateDataKey",
         "kms:CreateGrant",
-        "kms:Decrypt"
+        "kms:Decrypt",
+        "bedrock-agentcore:GetApiKeyCredentialProvider",
+        "bedrock-agentcore:CreateWorkloadIdentity",
+        "bedrock-agentcore:GetWorkloadIdentity",
+        "bedrock-agentcore:GetWorkloadAccessToken",
+        "bedrock-agentcore:GetResourceApiKey",
+        "secretsmanager:GetSecretValue"
       ]
     },
     "read": {
@@ -171,12 +276,19 @@
     "update": {
       "permissions": [
         "bedrock-agentcore:UpdatePolicyEngine",
+        "bedrock-agentcore:DeleteWorkloadIdentity",
         "bedrock-agentcore:GetPolicyEngine",
         "bedrock-agentcore:TagResource",
         "bedrock-agentcore:UntagResource",
         "bedrock-agentcore:ListTagsForResource",
         "kms:Decrypt",
-        "kms:GenerateDataKey"
+        "kms:GenerateDataKey",
+        "bedrock-agentcore:GetApiKeyCredentialProvider",
+        "bedrock-agentcore:CreateWorkloadIdentity",
+        "bedrock-agentcore:GetWorkloadIdentity",
+        "bedrock-agentcore:GetWorkloadAccessToken",
+        "bedrock-agentcore:GetResourceApiKey",
+        "secretsmanager:GetSecretValue"
       ]
     },
     "delete": {
@@ -184,7 +296,8 @@
         "bedrock-agentcore:DeletePolicyEngine",
         "bedrock-agentcore:GetPolicyEngine",
         "kms:Decrypt",
-        "kms:GenerateDataKey"
+        "kms:GenerateDataKey",
+        "bedrock-agentcore:DeleteWorkloadIdentity"
       ]
     },
     "list": {
