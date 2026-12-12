@@ -69,6 +69,13 @@
       "maxLength": 256,
       "markdownDescription": "The host arn configured to represent the infrastructure where your third-party provider is installed. You must specify either a ProviderType or a HostArn.\n\n---\n\nRequired: No  \nType: String  \nMaximum Length: 256  \nPattern: arn:aws(-[\\w]+)*:.+:.+:[0-9]{12}:.+  \nUpdate requires: Replacement\n"
     },
+    "ProviderEndpoint": {
+      "description": "The URL of the GitHub Enterprise Cloud with data residency tenant, for example https://subdomain.ghe.com. Required when ProviderType is GitHubEnterpriseCloudDataResidency.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "markdownDescription": "The URL of the GitHub Enterprise Cloud with data residency tenant, for example https://subdomain.ghe.com. Required when ProviderType is GitHubEnterpriseCloudDataResidency.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 512  \nUpdate requires: Replacement\n"
+    },
     "Tags": {
       "description": "Specifies the tags applied to a connection.",
       "type": "array",
@@ -82,10 +89,14 @@
   "required": [
     "ConnectionName"
   ],
+  "propertyTransform": {
+    "/properties/ProviderEndpoint": "'https://' & $substringAfter($substringAfter('/' & $lowercase($substringBefore($substringAfter($substringBefore($substringBefore($substringBefore($substringAfter(ProviderEndpoint, '://'), '/'), '?'), '#'), '@'), ':')), '/api.'), '/')"
+  },
   "createOnlyProperties": [
     "/properties/ConnectionName",
     "/properties/ProviderType",
-    "/properties/HostArn"
+    "/properties/HostArn",
+    "/properties/ProviderEndpoint"
   ],
   "readOnlyProperties": [
     "/properties/ConnectionArn",
