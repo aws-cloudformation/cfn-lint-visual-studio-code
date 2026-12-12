@@ -1,0 +1,146 @@
+{
+  "typeName": "AWS::ConnectCampaignsV2::InstanceOnboarding",
+  "description": "Resource Type definition for AWS::ConnectCampaignsV2::InstanceOnboarding. Onboards an Amazon Connect instance to Outbound Campaigns, making it ready to host campaigns.",
+  "sourceUrl": "https://github.com/aws-cloudformation/aws-cloudformation-resource-providers-connect-campaigns",
+  "definitions": {
+    "InstanceId": {
+      "type": "string",
+      "maxLength": 256,
+      "minLength": 0,
+      "description": "Amazon Connect Instance Id",
+      "markdownDescription": "Amazon Connect Instance Id\n\n---\n\nRequired: No  \nType: String  \nMaximum Length: 256  \nPattern: ^[a-zA-Z0-9_\\-.]*$  \nUpdate requires: No interruption\n"
+    },
+    "EncryptionType": {
+      "type": "string",
+      "description": "Server-side encryption type. KMS is the only supported type.",
+      "enum": [
+        "KMS"
+      ],
+      "markdownDescription": "Server-side encryption type. KMS is the only supported type.\n\n---\n\nRequired: No  \nType: String  \nAllowed Values: KMS  \nUpdate requires: No interruption\n"
+    },
+    "EncryptionConfig": {
+      "type": "object",
+      "description": "Encryption config for the Connect instance. Sensitive data is always encrypted; if disabled the service encrypts with its own key, if enabled a KMS key must be provided and KMS charges apply.",
+      "properties": {
+        "Enabled": {
+          "type": "boolean",
+          "description": "Whether custom (KMS) encryption is enabled.",
+          "markdownDescription": "Whether custom (KMS) encryption is enabled.\n\n---\n\nRequired: Yes  \nType: Boolean  \nUpdate requires: No interruption\n"
+        },
+        "EncryptionType": {
+          "$ref": "#/definitions/EncryptionType"
+        },
+        "KeyArn": {
+          "type": "string",
+          "maxLength": 500,
+          "minLength": 0,
+          "description": "The KMS key ARN used when custom encryption is enabled.",
+          "markdownDescription": "The KMS key ARN used when custom encryption is enabled.\n\n---\n\nRequired: No  \nType: String  \nMaximum Length: 500  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "Enabled"
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "Encryption config for the Connect instance. Sensitive data is always encrypted; if disabled the service encrypts with its own key, if enabled a KMS key must be provided and KMS charges apply.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "ServiceLinkedRoleArn": {
+      "type": "string",
+      "maxLength": 256,
+      "minLength": 0,
+      "description": "The service-linked role ARN created for the onboarded instance.",
+      "markdownDescription": "The service-linked role ARN created for the onboarded instance.\n\n---\n\nRequired: No  \nType: String  \nMaximum Length: 256  \nUpdate requires: No interruption\n"
+    }
+  },
+  "properties": {
+    "ConnectInstanceId": {
+      "$ref": "#/definitions/InstanceId"
+    },
+    "EncryptionConfig": {
+      "$ref": "#/definitions/EncryptionConfig"
+    },
+    "ServiceLinkedRoleArn": {
+      "$ref": "#/definitions/ServiceLinkedRoleArn"
+    }
+  },
+  "required": [
+    "ConnectInstanceId",
+    "EncryptionConfig"
+  ],
+  "readOnlyProperties": [
+    "/properties/ServiceLinkedRoleArn"
+  ],
+  "createOnlyProperties": [
+    "/properties/ConnectInstanceId",
+    "/properties/EncryptionConfig"
+  ],
+  "primaryIdentifier": [
+    "/properties/ConnectInstanceId"
+  ],
+  "replacementStrategy": "delete_then_create",
+  "tagging": {
+    "taggable": false,
+    "tagOnCreate": false,
+    "tagUpdatable": false,
+    "cloudFormationSystemTags": false
+  },
+  "handlers": {
+    "create": {
+      "timeoutInMinutes": 30,
+      "permissions": [
+        "connect-campaigns:StartInstanceOnboardingJob",
+        "connect-campaigns:GetInstanceOnboardingJobStatus",
+        "connect-campaigns:GetConnectInstanceConfig",
+        "connect-campaigns:DeleteInstanceOnboardingJob",
+        "connect:DescribeInstance",
+        "iam:CreateServiceLinkedRole",
+        "iam:PutRolePolicy",
+        "kms:DescribeKey",
+        "kms:CreateGrant",
+        "events:PutRule",
+        "events:PutTargets"
+      ]
+    },
+    "read": {
+      "permissions": [
+        "connect-campaigns:GetConnectInstanceConfig"
+      ]
+    },
+    "delete": {
+      "timeoutInMinutes": 30,
+      "permissions": [
+        "connect-campaigns:GetInstanceOnboardingJobStatus",
+        "connect-campaigns:DeleteInstanceOnboardingJob",
+        "connect-campaigns:GetConnectInstanceConfig",
+        "connect-campaigns:DeleteConnectInstanceConfig",
+        "connect-campaigns:ListCampaigns",
+        "iam:DeleteServiceLinkedRole",
+        "iam:DeleteRolePolicy",
+        "events:DeleteRule",
+        "events:RemoveTargets",
+        "kms:RetireGrant"
+      ]
+    },
+    "list": {
+      "handlerSchema": {
+        "properties": {
+          "ConnectInstanceId": {
+            "$ref": "resource-schema.json#/properties/ConnectInstanceId"
+          }
+        },
+        "required": [
+          "ConnectInstanceId"
+        ]
+      },
+      "permissions": [
+        "connect-campaigns:GetConnectInstanceConfig"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "attributes": {
+    "ServiceLinkedRoleArn": {
+      "$ref": "#/definitions/ServiceLinkedRoleArn"
+    }
+  }
+}

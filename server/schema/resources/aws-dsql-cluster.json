@@ -27,6 +27,100 @@
       ],
       "additionalProperties": false,
       "markdownDescription": "A map of key and value pairs to use to tag your cluster.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "MetricGroup": {
+      "description": "An Advanced monitoring metric group.",
+      "type": "object",
+      "properties": {
+        "MetricGroup": {
+          "description": "The name of the metric group. Valid values: STATEMENT_STATISTICS.",
+          "type": "string",
+          "enum": [
+            "STATEMENT_STATISTICS"
+          ],
+          "markdownDescription": "The name of the metric group. Valid values: STATEMENT_STATISTICS.\n\n---\n\nRequired: Yes  \nType: String  \nAllowed Values: STATEMENT_STATISTICS  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "MetricGroup"
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "An Advanced monitoring metric group.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "PointInTimeSource": {
+      "description": "Restores the cluster from a source cluster's data at a point in time.",
+      "type": "object",
+      "properties": {
+        "SourceClusterIdentifier": {
+          "description": "The ID or ARN of the source cluster, in the same account and Region. A deleted cluster that is still inside its recovery window can be a source.",
+          "type": "string",
+          "markdownDescription": "The ID or ARN of the source cluster, in the same account and Region. A deleted cluster that is still inside its recovery window can be a source.\n\n---\n\nRequired: Yes  \nType: String  \nUpdate requires: No interruption\n"
+        },
+        "Target": {
+          "$ref": "#/definitions/PointInTimeTarget"
+        }
+      },
+      "required": [
+        "SourceClusterIdentifier",
+        "Target"
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "Restores the cluster from a source cluster's data at a point in time.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "PointInTimeTarget": {
+      "description": "The point in the source cluster's history to restore. Specify exactly one of Timestamp or Timespec.",
+      "type": "object",
+      "properties": {
+        "Timestamp": {
+          "description": "An instant in RFC 3339 format, for example 2026-06-13T18:30:00Z. Fractional seconds are kept to the millisecond.",
+          "type": "string",
+          "format": "date-time",
+          "markdownDescription": "An instant in RFC 3339 format, for example 2026-06-13T18:30:00Z. Fractional seconds are kept to the millisecond.\n\n---\n\nRequired: Conditional  \nType: String  \nUpdate requires: No interruption\n"
+        },
+        "Timespec": {
+          "$ref": "#/definitions/Timespec"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "Timestamp"
+          ]
+        },
+        {
+          "required": [
+            "Timespec"
+          ]
+        }
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "The point in the source cluster's history to restore. Specify exactly one of Timestamp or Timespec.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "Timespec": {
+      "description": "An instant as seconds and nanoseconds since 1970-01-01T00:00:00Z.",
+      "type": "object",
+      "properties": {
+        "Seconds": {
+          "description": "Whole seconds since 1970-01-01T00:00:00Z.",
+          "type": "integer",
+          "format": "int64",
+          "minimum": 0,
+          "maximum": 253402300799,
+          "markdownDescription": "Whole seconds since 1970-01-01T00:00:00Z.\n\n---\n\nRequired: Yes  \nType: Integer  \nUpdate requires: No interruption\n"
+        },
+        "Nanoseconds": {
+          "description": "Nanoseconds added to Seconds, from 0 to 999999999. Defaults to 0.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999999999,
+          "markdownDescription": "Nanoseconds added to Seconds, from 0 to 999999999. Defaults to 0.\n\n---\n\nRequired: No  \nType: Integer  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "Seconds"
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "An instant as seconds and nanoseconds since 1970-01-01T00:00:00Z.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
     }
   },
   "properties": {
@@ -140,6 +234,38 @@
       "description": "The IAM policy applied to the cluster resource.",
       "type": "string",
       "markdownDescription": "The IAM policy applied to the cluster resource.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\n"
+    },
+    "MetricGroups": {
+      "description": "The Advanced monitoring metric groups to enable on the cluster. Omit to enable none.",
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/MetricGroup"
+      },
+      "insertionOrder": false,
+      "uniqueItems": true,
+      "maxItems": 20,
+      "markdownDescription": "The Advanced monitoring metric groups to enable on the cluster. Omit to enable none.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
+    },
+    "RecoveryPeriodInDays": {
+      "description": "The number of days the cluster can be recovered back to, from 0 to 35. 0 turns point-in-time recovery off. If omitted on create, the service default applies; a cluster created from Source gets 0. Removing the property sets it to 0, which turns point-in-time recovery off.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 35,
+      "markdownDescription": "The number of days the cluster can be recovered back to, from 0 to 35. 0 turns point-in-time recovery off. If omitted on create, the service default applies; a cluster created from Source gets 0. Removing the property sets it to 0, which turns point-in-time recovery off.\n\n---\n\nRequired: No  \nType: Integer  \nUpdate requires: No interruption\n"
+    },
+    "Source": {
+      "description": "Creates this cluster from another cluster's data. Keep this property in the template for the life of the cluster: changing or removing it replaces the cluster with a new one, and CloudFormation deletes this cluster unless UpdateReplacePolicy is Retain.",
+      "type": "object",
+      "properties": {
+        "PointInTime": {
+          "$ref": "#/definitions/PointInTimeSource"
+        }
+      },
+      "required": [
+        "PointInTime"
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "Creates this cluster from another cluster's data. Keep this property in the template for the life of the cluster: changing or removing it replaces the cluster with a new one, and CloudFormation deletes this cluster unless UpdateReplacePolicy is Retain.\n\n---\n\nRequired: No  \nUpdate requires: Replacement\n"
     }
   },
   "additionalProperties": false,
@@ -170,23 +296,31 @@
     "/properties/Endpoint",
     "/properties/VpcEndpoint"
   ],
+  "createOnlyProperties": [
+    "/properties/Source"
+  ],
   "writeOnlyProperties": [
-    "/properties/KmsEncryptionKey"
+    "/properties/KmsEncryptionKey",
+    "/properties/Source"
   ],
   "handlers": {
     "create": {
       "permissions": [
         "dsql:CreateCluster",
+        "dsql:CreateClusterFromSource",
         "dsql:UpdateCluster",
+        "dsql:UpdateClusterRecoveryConfiguration",
         "dsql:GetCluster",
         "dsql:GetClusterPolicy",
         "dsql:TagResource",
+        "dsql:UntagResource",
         "dsql:GetVpcEndpointServiceName",
         "dsql:ListTagsForResource",
         "iam:CreateServiceLinkedRole",
         "dsql:PutMultiRegionProperties",
         "dsql:AddPeerCluster",
         "dsql:PutClusterPolicy",
+        "dsql:DeleteClusterPolicy",
         "dsql:PutWitnessRegion",
         "kms:Decrypt",
         "kms:Encrypt",
@@ -205,6 +339,7 @@
     "update": {
       "permissions": [
         "dsql:UpdateCluster",
+        "dsql:UpdateClusterRecoveryConfiguration",
         "dsql:GetCluster",
         "dsql:GetClusterPolicy",
         "dsql:UntagResource",

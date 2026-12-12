@@ -23,11 +23,11 @@
       "markdownDescription": "The name of the account policy\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 256  \nPattern: ^[^:*]{1,256}$  \nUpdate requires: Replacement\n"
     },
     "PolicyDocument": {
-      "description": "The body of the policy document you want to use for this topic.\n\nYou can only add one policy per PolicyType.\n\nThe policy must be in JSON string format.\n\nLength Constraints: Maximum length of 30720",
+      "description": "The body of the policy document you want to use for this topic.\n\nEach account can have one data protection policy and one subscription filter policy in each Region. Field index, transformer, metric extraction and retention policy types allow more than one policy, up to the limit for that type in the PutAccountPolicy API reference.\n\nThe policy must be in JSON string format.\n\nLength Constraints: Maximum length of 30720\n\n**Retention policy**\n\nA retention policy must include the following attributes in a JSON block:\n\n* retentionInDays The number of days to retain log events. Valid values are 30, 60, 90, 120, 150, 180, 365, 400, 545, 731, 1096, 1827, 2192, 2557, 2922, 3288, and 3653. To retain log events indefinitely, specify the string NEVER_EXPIRE.\n* enforcementMode Specifies which log groups the policy applies to. Valid values are NEW_ONLY and RETROACTIVE. RETROACTIVE applies the policy to every log group that matches the selection criteria, including log groups that existed before you created the policy. NEW_ONLY applies the policy only to log groups that are created after you create the policy. Log groups that already existed when you created the policy keep their own retention period.\n\nThe following is an example of a retention policy document: {\"retentionInDays\": 90, \"enforcementMode\": \"RETROACTIVE\"}\n\nEach account can have up to 20 account-level retention policies in each Region. Account-level retention policies require a minimum retention period of 30 days. A retention policy takes effect 24 hours after you create it. If you update a policy, the new retention period takes effect 24 hours after the update, and the previous retention period stays in effect until then.\n\nAn account-level retention policy replaces the retention period set on a log group, including when the log group's own retention period is longer. For example, if a log group is set to retain log events for 10 years and you create a retention policy that sets a 90-day retention period for that log group, CloudWatch Logs deletes the log events in that log group that are older than 90 days.",
       "type": "string",
       "minLength": 1,
       "maxLength": 30720,
-      "markdownDescription": "The body of the policy document you want to use for this topic.\n\nYou can only add one policy per PolicyType.\n\nThe policy must be in JSON string format.\n\nLength Constraints: Maximum length of 30720\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 30720  \nUpdate requires: No interruption\n"
+      "markdownDescription": "The body of the policy document you want to use for this topic.\n\nEach account can have one data protection policy and one subscription filter policy in each Region. Field index, transformer, metric extraction and retention policy types allow more than one policy, up to the limit for that type in the PutAccountPolicy API reference.\n\nThe policy must be in JSON string format.\n\nLength Constraints: Maximum length of 30720\n\n**Retention policy**\n\nA retention policy must include the following attributes in a JSON block:\n\n* retentionInDays The number of days to retain log events. Valid values are 30, 60, 90, 120, 150, 180, 365, 400, 545, 731, 1096, 1827, 2192, 2557, 2922, 3288, and 3653. To retain log events indefinitely, specify the string NEVER_EXPIRE.\n* enforcementMode Specifies which log groups the policy applies to. Valid values are NEW_ONLY and RETROACTIVE. RETROACTIVE applies the policy to every log group that matches the selection criteria, including log groups that existed before you created the policy. NEW_ONLY applies the policy only to log groups that are created after you create the policy. Log groups that already existed when you created the policy keep their own retention period.\n\nThe following is an example of a retention policy document: {\"retentionInDays\": 90, \"enforcementMode\": \"RETROACTIVE\"}\n\nEach account can have up to 20 account-level retention policies in each Region. Account-level retention policies require a minimum retention period of 30 days. A retention policy takes effect 24 hours after you create it. If you update a policy, the new retention period takes effect 24 hours after the update, and the previous retention period stays in effect until then.\n\nAn account-level retention policy replaces the retention period set on a log group, including when the log group's own retention period is longer. For example, if a log group is set to retain log events for 10 years and you create a retention policy that sets a 90-day retention period for that log group, CloudWatch Logs deletes the log events in that log group that are older than 90 days.\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 30720  \nUpdate requires: No interruption\n"
     },
     "PolicyType": {
       "description": "Type of the policy.",
@@ -37,9 +37,10 @@
         "SUBSCRIPTION_FILTER_POLICY",
         "FIELD_INDEX_POLICY",
         "TRANSFORMER_POLICY",
-        "METRIC_EXTRACTION_POLICY"
+        "METRIC_EXTRACTION_POLICY",
+        "RETENTION_POLICY"
       ],
-      "markdownDescription": "Type of the policy.\n\n---\n\nRequired: Yes  \nType: String  \nAllowed Values: DATA_PROTECTION_POLICY | SUBSCRIPTION_FILTER_POLICY | FIELD_INDEX_POLICY | TRANSFORMER_POLICY | METRIC_EXTRACTION_POLICY  \nUpdate requires: Replacement\n"
+      "markdownDescription": "Type of the policy.\n\n---\n\nRequired: Yes  \nType: String  \nAllowed Values: DATA_PROTECTION_POLICY | SUBSCRIPTION_FILTER_POLICY | FIELD_INDEX_POLICY | TRANSFORMER_POLICY | METRIC_EXTRACTION_POLICY | RETENTION_POLICY  \nUpdate requires: Replacement\n"
     },
     "Scope": {
       "description": "Scope for policy application",
@@ -50,9 +51,9 @@
       "markdownDescription": "Scope for policy application\n\n---\n\nRequired: No  \nType: String  \nAllowed Values: ALL  \nUpdate requires: No interruption\n"
     },
     "SelectionCriteria": {
-      "description": "Log group  selection criteria to apply policy only to a subset of log groups. SelectionCriteria string can be up to 25KB and cloudwatchlogs determines the length of selectionCriteria by using its UTF-8 bytes",
+      "description": "Log group  selection criteria to apply policy only to a subset of log groups. SelectionCriteria string can be up to 25KB and cloudwatchlogs determines the length of selectionCriteria by using its UTF-8 bytes. If PolicyType is RETENTION_POLICY, the only supported SelectionCriteria filter is LogGroupNamePrefix, for example LogGroupNamePrefix = \"/aws/lambda\". If you omit SelectionCriteria, the retention policy applies to all log groups in the account.",
       "type": "string",
-      "markdownDescription": "Log group  selection criteria to apply policy only to a subset of log groups. SelectionCriteria string can be up to 25KB and cloudwatchlogs determines the length of selectionCriteria by using its UTF-8 bytes\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\n"
+      "markdownDescription": "Log group  selection criteria to apply policy only to a subset of log groups. SelectionCriteria string can be up to 25KB and cloudwatchlogs determines the length of selectionCriteria by using its UTF-8 bytes. If PolicyType is RETENTION_POLICY, the only supported SelectionCriteria filter is LogGroupNamePrefix, for example LogGroupNamePrefix = \"/aws/lambda\". If you omit SelectionCriteria, the retention policy applies to all log groups in the account.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\n"
     }
   },
   "handlers": {
@@ -69,6 +70,7 @@
         "logs:DeleteSubscriptionFilter",
         "logs:PutTransformer",
         "logs:PutMetricExtractionPolicy",
+        "logs:PutRetentionPolicy",
         "iam:PassRole"
       ]
     },
@@ -97,6 +99,8 @@
         "logs:DeleteMetricExtractionPolicy",
         "s3:REST.PUT.OBJECT",
         "firehose:TagDeliveryStream",
+        "logs:PutRetentionPolicy",
+        "logs:DeleteRetentionPolicy",
         "iam:PassRole"
       ]
     },
@@ -109,6 +113,7 @@
         "logs:DeleteSubscriptionFilter",
         "logs:DeleteTransformer",
         "logs:DeleteMetricExtractionPolicy",
+        "logs:DeleteRetentionPolicy",
         "iam:PassRole"
       ]
     },

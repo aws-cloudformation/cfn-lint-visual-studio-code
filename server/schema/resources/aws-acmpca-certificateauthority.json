@@ -7,6 +7,22 @@
       "type": "string",
       "markdownDescription": "\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\n"
     },
+    "ServiceAffiliation": {
+      "description": "The service affiliation of a service-affiliated certificate authority. A service-affiliated certificate authority issues certificates only for the single AWS service named by its affiliation, and requires UsageMode to be set to SERVICE_AFFILIATED at creation. A certificate authority whose affiliation requires multiple Regions (for example, IAM_WORKLOAD_IDENTITY) is created as a multi-Region primary; its Region replicas are created and managed outside CloudFormation, and while any replica exists the certificate authority cannot be deleted, so stack deletion fails until every replica is removed.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ServiceAffiliationCode": {
+          "description": "The token that names the single AWS service permitted to issue from the CA.",
+          "type": "string",
+          "markdownDescription": "The token that names the single AWS service permitted to issue from the CA.\n\n---\n\nRequired: Yes  \nType: String  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "ServiceAffiliationCode"
+      ],
+      "markdownDescription": "The service affiliation of a service-affiliated certificate authority. A service-affiliated certificate authority issues certificates only for the single AWS service named by its affiliation, and requires UsageMode to be set to SERVICE_AFFILIATED at creation. A certificate authority whose affiliation requires multiple Regions (for example, IAM_WORKLOAD_IDENTITY) is created as a multi-Region primary; its Region replicas are created and managed outside CloudFormation, and while any replica exists the certificate authority cannot be deleted, so stack deletion fails until every replica is removed.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
     "Tag": {
       "type": "object",
       "additionalProperties": false,
@@ -471,20 +487,26 @@
       "markdownDescription": "KeyStorageSecurityStadard defines a cryptographic key management compliance standard used for handling CA keys.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: Replacement\n"
     },
     "UsageMode": {
-      "description": "Usage mode of the ceritificate authority.",
+      "description": "Usage mode of the certificate authority. Specify SERVICE_AFFILIATED to create a service-affiliated certificate authority; this value is required when you provide ServiceAffiliation.",
       "type": "string",
-      "markdownDescription": "Usage mode of the ceritificate authority.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: Replacement\n"
+      "markdownDescription": "Usage mode of the certificate authority. Specify SERVICE_AFFILIATED to create a service-affiliated certificate authority; this value is required when you provide ServiceAffiliation.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: Replacement\n"
+    },
+    "ServiceAffiliation": {
+      "description": "The service affiliation of a service-affiliated certificate authority (SACA).",
+      "$ref": "#/definitions/ServiceAffiliation",
+      "markdownDescription": "The service affiliation of a service-affiliated certificate authority (SACA).\n\n---\n\nRequired: No  \nType:   \nUpdate requires: Replacement\n"
     }
   },
   "tagging": {
     "taggable": true,
     "tagOnCreate": true,
     "tagUpdatable": true,
-    "cloudFormationSystemTags": false,
+    "cloudFormationSystemTags": true,
     "tagProperty": "/properties/Tags",
     "permissions": [
       "acm-pca:TagCertificateAuthority",
-      "acm-pca:UntagCertificateAuthority"
+      "acm-pca:UntagCertificateAuthority",
+      "acm-pca:ListTags"
     ]
   },
   "additionalProperties": false,
@@ -502,7 +524,8 @@
     "/properties/Subject",
     "/properties/CsrExtensions",
     "/properties/RevocationConfiguration",
-    "/properties/KeyStorageSecurityStandard"
+    "/properties/KeyStorageSecurityStandard",
+    "/properties/ServiceAffiliation"
   ],
   "createOnlyProperties": [
     "/properties/Type",
@@ -511,7 +534,8 @@
     "/properties/Subject",
     "/properties/CsrExtensions",
     "/properties/KeyStorageSecurityStandard",
-    "/properties/UsageMode"
+    "/properties/UsageMode",
+    "/properties/ServiceAffiliation"
   ],
   "primaryIdentifier": [
     "/properties/Arn"

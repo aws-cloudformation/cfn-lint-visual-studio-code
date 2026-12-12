@@ -22,11 +22,11 @@
       "maxItems": 50,
       "uniqueItems": true,
       "insertionOrder": false,
-      "description": "A list of tags. For more information, see [Tagging Amazon RDS Resources](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_Tagging.html) in the *Amazon RDS User Guide.*.",
+      "description": "An optional array of key-value pairs to apply to this integration.",
       "items": {
         "$ref": "#/definitions/Tag"
       },
-      "markdownDescription": "A list of tags. For more information, see [Tagging Amazon RDS Resources](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_Tagging.html) in the *Amazon RDS User Guide.*.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
+      "markdownDescription": "An optional array of key-value pairs to apply to this integration.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
     },
     "DataFilter": {
       "type": "string",
@@ -34,6 +34,13 @@
       "minLength": 1,
       "maxLength": 25600,
       "markdownDescription": "Data filters for the integration. These filters determine which tables from the source database are sent to the target Amazon Redshift data warehouse.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 25600  \nPattern: [a-zA-Z0-9_ \"\\\\\\-$,*.:?+\\/]*  \nUpdate requires: No interruption\n"
+    },
+    "DataRules": {
+      "type": "string",
+      "description": "",
+      "minLength": 1,
+      "maxLength": 2097152,
+      "markdownDescription": "\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 2097152  \nUpdate requires: No interruption\n"
     },
     "SourceArn": {
       "type": "string",
@@ -60,6 +67,11 @@
       "description": "An optional set of non-secret key\u2013value pairs that contains additional contextual information about the data. For more information, see [Encryption context](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#encrypt_context) in the *Key Management Service Developer Guide*.\n You can only include this parameter if you specify the ``KMSKeyId`` parameter.",
       "markdownDescription": "An optional set of non-secret key\u2013value pairs that contains additional contextual information about the data. For more information, see [Encryption context](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#encrypt_context) in the *Key Management Service Developer Guide*.\n You can only include this parameter if you specify the ``KMSKeyId`` parameter.\n\n---\n\nRequired: No  \nType:   \nUpdate requires: Replacement\n"
     },
+    "Statistics": {
+      "$ref": "#/definitions/IntegrationStatistics",
+      "description": "",
+      "markdownDescription": "\n\n---\n\nRequired: No  \nType:   \nUpdate requires: No interruption\nRead only property: Yes"
+    },
     "CreateTime": {
       "type": "string",
       "description": "",
@@ -83,7 +95,7 @@
       "markdownDescription": "An array of key-value pairs to apply to this resource.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
     },
     "Tag": {
-      "description": "Metadata assigned to an Amazon RDS resource consisting of a key-value pair.\n For more information, see [Tagging Amazon RDS Resources](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_Tagging.html) in the *Amazon RDS User Guide* or [Tagging Amazon Aurora and Amazon RDS Resources](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/USER_Tagging.html) in the *Amazon Aurora User Guide*.",
+      "description": "Metadata assigned to an Amazon RDS resource consisting of a key-value pair.\n For more information, see [Tagging Amazon RDS resources](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_Tagging.html) in the *Amazon RDS User Guide* or [Tagging Amazon Aurora and Amazon RDS resources](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/USER_Tagging.html) in the *Amazon Aurora User Guide*.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -105,7 +117,39 @@
       "required": [
         "Key"
       ],
-      "markdownDescription": "Metadata assigned to an Amazon RDS resource consisting of a key-value pair.\n For more information, see [Tagging Amazon RDS Resources](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_Tagging.html) in the *Amazon RDS User Guide* or [Tagging Amazon Aurora and Amazon RDS Resources](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/USER_Tagging.html) in the *Amazon Aurora User Guide*.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+      "markdownDescription": "Metadata assigned to an Amazon RDS resource consisting of a key-value pair.\n For more information, see [Tagging Amazon RDS resources](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_Tagging.html) in the *Amazon RDS User Guide* or [Tagging Amazon Aurora and Amazon RDS resources](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/USER_Tagging.html) in the *Amazon Aurora User Guide*.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "IntegrationStatistics": {
+      "description": "",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ReplicationLagMilliseconds": {
+          "type": "integer",
+          "format": "int64",
+          "description": "The replication lag of the integration, in milliseconds.",
+          "markdownDescription": "The replication lag of the integration, in milliseconds.\n\n---\n\nRequired: No  \nType: Integer  \nUpdate requires: No interruption\n"
+        },
+        "TablesReplicating": {
+          "type": "integer",
+          "format": "int64",
+          "description": "The number of tables that are replicating.",
+          "markdownDescription": "The number of tables that are replicating.\n\n---\n\nRequired: No  \nType: Integer  \nUpdate requires: No interruption\n"
+        },
+        "TablesErrored": {
+          "type": "integer",
+          "format": "int64",
+          "description": "The number of tables that are in an error state.",
+          "markdownDescription": "The number of tables that are in an error state.\n\n---\n\nRequired: No  \nType: Integer  \nUpdate requires: No interruption\n"
+        },
+        "TablesDropped": {
+          "type": "integer",
+          "format": "int64",
+          "description": "The number of tables that have been dropped from replication.",
+          "markdownDescription": "The number of tables that have been dropped from replication.\n\n---\n\nRequired: No  \nType: Integer  \nUpdate requires: No interruption\n"
+        }
+      },
+      "markdownDescription": "\n\n---\n\nRequired: No  \nUpdate requires: No interruption\nRead only property: Yes"
     },
     "EncryptionContextMap": {
       "type": "object",
@@ -117,9 +161,9 @@
           "markdownDescription": "\n\n---\n\nRequired: No  \nType: String  \nMaximum Length: 131072  \nUpdate requires: No interruption\n"
         }
       },
-      "description": "An optional set of non-secret key\u2013value pairs that contains additional contextual information about the data.",
+      "description": "An optional set of non-secret key-value pairs that contains additional contextual information about the data.",
       "additionalProperties": false,
-      "markdownDescription": "An optional set of non-secret key\u2013value pairs that contains additional contextual information about the data.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+      "markdownDescription": "An optional set of non-secret key-value pairs that contains additional contextual information about the data.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
     }
   },
   "propertyTransform": {
@@ -134,7 +178,12 @@
   ],
   "readOnlyProperties": [
     "/properties/IntegrationArn",
-    "/properties/CreateTime"
+    "/properties/CreateTime",
+    "/properties/Statistics",
+    "/properties/Statistics/ReplicationLagMilliseconds",
+    "/properties/Statistics/TablesReplicating",
+    "/properties/Statistics/TablesErrored",
+    "/properties/Statistics/TablesDropped"
   ],
   "primaryIdentifier": [
     "/properties/IntegrationArn"
@@ -147,7 +196,10 @@
         "rds:AddTagsToResource",
         "kms:CreateGrant",
         "kms:DescribeKey",
-        "redshift:CreateInboundIntegration"
+        "redshift:CreateInboundIntegration",
+        "s3tables:GetTableBucket",
+        "s3tables:CreateNamespace",
+        "s3tables:DeleteNamespace"
       ]
     },
     "read": {
@@ -160,13 +212,18 @@
         "rds:DescribeIntegrations",
         "rds:AddTagsToResource",
         "rds:RemoveTagsFromResource",
-        "rds:ModifyIntegration"
+        "rds:ModifyIntegration",
+        "s3tables:GetTableBucket",
+        "s3tables:CreateNamespace",
+        "s3tables:DeleteNamespace"
       ]
     },
     "delete": {
       "permissions": [
         "rds:DeleteIntegration",
-        "rds:DescribeIntegrations"
+        "rds:DescribeIntegrations",
+        "s3tables:GetTableBucket",
+        "s3tables:DeleteNamespace"
       ]
     },
     "list": {
@@ -179,6 +236,7 @@
     "taggable": true,
     "tagOnCreate": true,
     "tagUpdatable": true,
+    "cloudFormationSystemTags": true,
     "tagProperty": "/properties/Tags",
     "permissions": [
       "rds:AddTagsToResource",
@@ -191,6 +249,11 @@
       "type": "string",
       "description": "",
       "markdownDescription": "\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "Statistics": {
+      "$ref": "#/definitions/IntegrationStatistics",
+      "description": "",
+      "markdownDescription": "\n\n---\n\nRequired: No  \nType:   \nUpdate requires: No interruption\nRead only property: Yes"
     },
     "CreateTime": {
       "type": "string",

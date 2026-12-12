@@ -1,0 +1,841 @@
+{
+  "typeName": "AWS::BackupExternal::ResourceProvider",
+  "description": "Resource Type definition for AWS::BackupExternal::ResourceProvider. An AWS Backup external resource provider: a resource (e.g. a VMware vCenter) that an appliance connects to in order to discover and back up resource targets.",
+  "definitions": {
+    "Tag": {
+      "type": "object",
+      "description": "A key-value pair to associate with the resource provider.",
+      "properties": {
+        "Key": {
+          "type": "string",
+          "description": "The key of the tag.",
+          "minLength": 1,
+          "maxLength": 128,
+          "markdownDescription": "The key of the tag.\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 128  \nUpdate requires: No interruption\n"
+        },
+        "Value": {
+          "type": "string",
+          "description": "The value of the tag.",
+          "minLength": 0,
+          "maxLength": 256,
+          "markdownDescription": "The value of the tag.\n\n---\n\nRequired: Yes  \nType: String  \nMaximum Length: 256  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "Key",
+        "Value"
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "A key-value pair to associate with the resource provider.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "MssqlServerConfiguration": {
+      "type": "object",
+      "description": "Provider configuration for a Microsoft SQL Server resource.",
+      "properties": {
+        "Endpoint": {
+          "type": "string",
+          "description": "The network endpoint (IP address, hostname, or FQDN) used to connect to the SQL Server.",
+          "minLength": 1,
+          "maxLength": 260,
+          "markdownDescription": "The network endpoint (IP address, hostname, or FQDN) used to connect to the SQL Server.\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 260  \nPattern: ^[a-zA-Z0-9._:\\[\\]-]+$  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "Endpoint"
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "Provider configuration for a Microsoft SQL Server resource.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "MssqlDatabaseTargetConfiguration": {
+      "type": "object",
+      "description": "Target configuration for Microsoft SQL Server database targets discovered by this provider.",
+      "properties": {
+        "FullBackupAfterDays": {
+          "type": "integer",
+          "description": "Threshold, in days, that decides whether a backup job takes a full or an incremental backup. A full backup is taken when the target's most recent full backup is older than this many days.",
+          "minimum": 1,
+          "maximum": 31,
+          "markdownDescription": "Threshold, in days, that decides whether a backup job takes a full or an incremental backup. A full backup is taken when the target's most recent full backup is older than this many days.\n\n---\n\nRequired: Yes  \nType: Integer  \nUpdate requires: No interruption\n"
+        },
+        "FullBackupAfterScheduleExpression": {
+          "type": "string",
+          "description": "Optional cron expression that also forces a full backup when no full backup has been taken since it last matched. Evaluated alongside FullBackupAfterDays. Only cron expressions are supported, e.g. cron(0 3 ? * SUN *).",
+          "minLength": 1,
+          "maxLength": 50,
+          "markdownDescription": "Optional cron expression that also forces a full backup when no full backup has been taken since it last matched. Evaluated alongside FullBackupAfterDays. Only cron expressions are supported, e.g. cron(0 3 ? * SUN *).\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 50  \nPattern: ^cron\\([^()]+\\)$  \nUpdate requires: No interruption\n"
+        },
+        "BackupStreamCount": {
+          "type": "integer",
+          "description": "Number of parallel streams to use for the backup.",
+          "minimum": 1,
+          "maximum": 8,
+          "markdownDescription": "Number of parallel streams to use for the backup.\n\n---\n\nRequired: No  \nType: Integer  \nUpdate requires: No interruption\n"
+        },
+        "IsCopyOnlyFull": {
+          "type": "boolean",
+          "description": "Whether to take a copy-only backup, which does not disturb the normal backup sequence. Used during migration from another backup solution.",
+          "markdownDescription": "Whether to take a copy-only backup, which does not disturb the normal backup sequence. Used during migration from another backup solution.\n\n---\n\nRequired: Yes  \nType: Boolean  \nUpdate requires: No interruption\n"
+        },
+        "LogBackupFrequencyInMinutes": {
+          "type": "integer",
+          "description": "If log backup is enabled, the frequency for log backup in minutes.",
+          "minimum": 15,
+          "maximum": 720,
+          "markdownDescription": "If log backup is enabled, the frequency for log backup in minutes.\n\n---\n\nRequired: No  \nType: Integer  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "FullBackupAfterDays",
+        "IsCopyOnlyFull"
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "Target configuration for Microsoft SQL Server database targets discovered by this provider.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "NasShareConfiguration": {
+      "type": "object",
+      "description": "Provider configuration for a NAS share resource.",
+      "properties": {
+        "SharePath": {
+          "type": "string",
+          "description": "NAS share path (e.g. \"10.0.0.1:/nfs_share\" or \"//10.0.0.1/smb_share\").",
+          "minLength": 1,
+          "maxLength": 512,
+          "markdownDescription": "NAS share path (e.g. \"10.0.0.1:/nfs_share\" or \"//10.0.0.1/smb_share\").\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 512  \nUpdate requires: No interruption\n"
+        },
+        "Protocol": {
+          "type": "string",
+          "description": "The protocol used to connect to the NAS share.",
+          "enum": [
+            "NFS_3",
+            "NFS_4_1",
+            "SMB"
+          ],
+          "markdownDescription": "The protocol used to connect to the NAS share.\n\n---\n\nRequired: Yes  \nType: String  \nAllowed Values: NFS_3 | NFS_4_1 | SMB  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "SharePath",
+        "Protocol"
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "Provider configuration for a NAS share resource.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "NasFilesystemTargetConfiguration": {
+      "type": "object",
+      "description": "Target configuration for NAS filesystem targets discovered by this provider.",
+      "properties": {
+        "AllowUnencryptedDataTransfer": {
+          "type": "boolean",
+          "description": "Whether to allow unencrypted data transfer when backing up the filesystem.",
+          "markdownDescription": "Whether to allow unencrypted data transfer when backing up the filesystem.\n\n---\n\nRequired: Yes  \nType: Boolean  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "AllowUnencryptedDataTransfer"
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "Target configuration for NAS filesystem targets discovered by this provider.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "OracledbServerConfiguration": {
+      "type": "object",
+      "description": "Provider configuration for a standalone Oracle Database server resource.",
+      "properties": {
+        "Endpoint": {
+          "type": "string",
+          "description": "The network endpoint (IP address, hostname, or FQDN) used to connect to the Oracle Database server.",
+          "minLength": 1,
+          "maxLength": 260,
+          "markdownDescription": "The network endpoint (IP address, hostname, or FQDN) used to connect to the Oracle Database server.\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 260  \nPattern: ^[a-zA-Z0-9._:\\[\\]-]+$  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "Endpoint"
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "Provider configuration for a standalone Oracle Database server resource.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "OracledbClusterConfiguration": {
+      "type": "object",
+      "description": "Provider configuration for an Oracle RAC cluster resource.",
+      "properties": {
+        "Endpoint": {
+          "type": "string",
+          "description": "The SCAN endpoint used to connect to the cluster.",
+          "minLength": 1,
+          "maxLength": 260,
+          "markdownDescription": "The SCAN endpoint used to connect to the cluster.\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 260  \nPattern: ^[a-zA-Z0-9._:\\[\\]-]+$  \nUpdate requires: No interruption\n"
+        },
+        "AlternativeEndpoint": {
+          "type": "string",
+          "description": "Alternative endpoint used if the SCAN endpoint is not directly reachable.",
+          "minLength": 1,
+          "maxLength": 260,
+          "markdownDescription": "Alternative endpoint used if the SCAN endpoint is not directly reachable.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 260  \nPattern: ^[a-zA-Z0-9._:\\[\\]-]+$  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "Endpoint"
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "Provider configuration for an Oracle RAC cluster resource.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "OracledbDatabaseTargetConfiguration": {
+      "type": "object",
+      "description": "Target configuration for Oracle Database targets discovered by this provider.",
+      "properties": {
+        "FullBackupAfterDays": {
+          "type": "integer",
+          "description": "Threshold, in days, that decides whether a backup job takes a full or an incremental backup. A full backup is taken when the target's most recent full backup is older than this many days.",
+          "minimum": 1,
+          "maximum": 31,
+          "markdownDescription": "Threshold, in days, that decides whether a backup job takes a full or an incremental backup. A full backup is taken when the target's most recent full backup is older than this many days.\n\n---\n\nRequired: Yes  \nType: Integer  \nUpdate requires: No interruption\n"
+        },
+        "FullBackupAfterScheduleExpression": {
+          "type": "string",
+          "description": "Optional cron expression that also forces a full backup when no full backup has been taken since it last matched. Evaluated alongside FullBackupAfterDays. Only cron expressions are supported, e.g. cron(0 3 ? * SUN *).",
+          "minLength": 1,
+          "maxLength": 50,
+          "markdownDescription": "Optional cron expression that also forces a full backup when no full backup has been taken since it last matched. Evaluated alongside FullBackupAfterDays. Only cron expressions are supported, e.g. cron(0 3 ? * SUN *).\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 50  \nPattern: ^cron\\([^()]+\\)$  \nUpdate requires: No interruption\n"
+        },
+        "BackupChannelCount": {
+          "type": "integer",
+          "description": "Number of parallel channels to use for the backup.",
+          "minimum": 1,
+          "maximum": 255,
+          "markdownDescription": "Number of parallel channels to use for the backup.\n\n---\n\nRequired: No  \nType: Integer  \nUpdate requires: No interruption\n"
+        },
+        "BackupNodeHostName": {
+          "type": "string",
+          "description": "Hostname of the node to use as the backup leader.",
+          "minLength": 1,
+          "maxLength": 253,
+          "markdownDescription": "Hostname of the node to use as the backup leader.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 253  \nPattern: ^[a-zA-Z0-9._-]+$  \nUpdate requires: No interruption\n"
+        },
+        "LogBackupFrequencyInMinutes": {
+          "type": "integer",
+          "description": "If log backup is enabled, the frequency for log backup in minutes.",
+          "minimum": 15,
+          "maximum": 720,
+          "markdownDescription": "If log backup is enabled, the frequency for log backup in minutes.\n\n---\n\nRequired: No  \nType: Integer  \nUpdate requires: No interruption\n"
+        },
+        "LogRetentionOnHostInHours": {
+          "type": "integer",
+          "description": "The log retention period for the host in hours.",
+          "minimum": 0,
+          "markdownDescription": "The log retention period for the host in hours.\n\n---\n\nRequired: No  \nType: Integer  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "FullBackupAfterDays"
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "Target configuration for Oracle Database targets discovered by this provider.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "ServerHostConfiguration": {
+      "type": "object",
+      "description": "Provider configuration for a server host resource (Windows or Linux).",
+      "properties": {
+        "Endpoint": {
+          "type": "string",
+          "description": "The network endpoint (IP address, hostname, or FQDN) used to connect to the server host.",
+          "minLength": 1,
+          "maxLength": 260,
+          "markdownDescription": "The network endpoint (IP address, hostname, or FQDN) used to connect to the server host.\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 260  \nPattern: ^[a-zA-Z0-9._:\\[\\]-]+$  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "Endpoint"
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "Provider configuration for a server host resource (Windows or Linux).\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "ServerFilesystemTargetConfiguration": {
+      "type": "object",
+      "description": "Target configuration for server filesystem targets discovered by this provider.",
+      "properties": {
+        "BackupConsistency": {
+          "type": "string",
+          "description": "The backup consistency level to use for server filesystem targets.",
+          "enum": [
+            "CRASH_CONSISTENT",
+            "CRASH_CONSISTENT_FALLBACK_TO_NON_CONSISTENT",
+            "NON_CONSISTENT"
+          ],
+          "markdownDescription": "The backup consistency level to use for server filesystem targets.\n\n---\n\nRequired: No  \nType: String  \nAllowed Values: CRASH_CONSISTENT | CRASH_CONSISTENT_FALLBACK_TO_NON_CONSISTENT | NON_CONSISTENT  \nUpdate requires: No interruption\n"
+        },
+        "PreBackupScript": {
+          "$ref": "#/definitions/PreBackupScript"
+        },
+        "PostBackupScript": {
+          "$ref": "#/definitions/PostBackupScript"
+        }
+      },
+      "additionalProperties": false,
+      "markdownDescription": "Target configuration for server filesystem targets discovered by this provider.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "PreBackupScript": {
+      "type": "object",
+      "description": "A script to run before a backup.",
+      "properties": {
+        "ContinueBackupOnScriptFailure": {
+          "type": "boolean",
+          "description": "Whether to continue the backup even if the pre-backup script fails.",
+          "markdownDescription": "Whether to continue the backup even if the pre-backup script fails.\n\n---\n\nRequired: Yes  \nType: Boolean  \nUpdate requires: No interruption\n"
+        },
+        "ScriptParams": {
+          "type": "string",
+          "description": "Parameters passed to the script.",
+          "maxLength": 256,
+          "markdownDescription": "Parameters passed to the script.\n\n---\n\nRequired: No  \nType: String  \nMaximum Length: 256  \nUpdate requires: No interruption\n"
+        },
+        "ScriptPath": {
+          "type": "string",
+          "description": "A relative path to a script within the user_scripts folder in the agent installation directory on the server.",
+          "minLength": 1,
+          "maxLength": 256,
+          "markdownDescription": "A relative path to a script within the user_scripts folder in the agent installation directory on the server.\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 256  \nUpdate requires: No interruption\n"
+        },
+        "TimeoutInMinutes": {
+          "type": "integer",
+          "description": "The timeout for the script in minutes.",
+          "minimum": 1,
+          "markdownDescription": "The timeout for the script in minutes.\n\n---\n\nRequired: No  \nType: Integer  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "ContinueBackupOnScriptFailure",
+        "ScriptPath"
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "A script to run before a backup.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "PostBackupScript": {
+      "type": "object",
+      "description": "A script to run after a backup.",
+      "properties": {
+        "ScriptParams": {
+          "type": "string",
+          "description": "Parameters passed to the script.",
+          "maxLength": 256,
+          "markdownDescription": "Parameters passed to the script.\n\n---\n\nRequired: No  \nType: String  \nMaximum Length: 256  \nUpdate requires: No interruption\n"
+        },
+        "ScriptPath": {
+          "type": "string",
+          "description": "A relative path to a script within the user_scripts folder in the agent installation directory on the server.",
+          "minLength": 1,
+          "maxLength": 256,
+          "markdownDescription": "A relative path to a script within the user_scripts folder in the agent installation directory on the server.\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 256  \nUpdate requires: No interruption\n"
+        },
+        "TimeoutInMinutes": {
+          "type": "integer",
+          "description": "The timeout for the script in minutes.",
+          "minimum": 1,
+          "markdownDescription": "The timeout for the script in minutes.\n\n---\n\nRequired: No  \nType: Integer  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "ScriptPath"
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "A script to run after a backup.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "VmwareVcenterConfiguration": {
+      "type": "object",
+      "description": "Provider configuration for a VMware vCenter resource.",
+      "properties": {
+        "Endpoint": {
+          "type": "string",
+          "description": "The network endpoint (IP address, hostname, or FQDN) used to connect to the vCenter.",
+          "minLength": 1,
+          "maxLength": 260,
+          "markdownDescription": "The network endpoint (IP address, hostname, or FQDN) used to connect to the vCenter.\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 260  \nUpdate requires: No interruption\n"
+        },
+        "MaxConcurrentStreamsPerDatastore": {
+          "type": "integer",
+          "description": "Maximum number of concurrent backup streams per datastore.",
+          "minimum": 1,
+          "markdownDescription": "Maximum number of concurrent backup streams per datastore.\n\n---\n\nRequired: No  \nType: Integer  \nUpdate requires: No interruption\n"
+        },
+        "MinFreeDatastoreSpaceForBackupPercentage": {
+          "type": "number",
+          "description": "Minimum percentage of free datastore space required for a backup to proceed. Only one of MinFreeDatastoreSpaceForBackupPercentage or MinFreeDatastoreSpaceForBackupGB may be set.",
+          "minimum": 0,
+          "maximum": 100,
+          "markdownDescription": "Minimum percentage of free datastore space required for a backup to proceed. Only one of MinFreeDatastoreSpaceForBackupPercentage or MinFreeDatastoreSpaceForBackupGB may be set.\n\n---\n\nRequired: No  \nType: Number  \nUpdate requires: No interruption\n"
+        },
+        "MinFreeDatastoreSpaceForBackupGB": {
+          "type": "number",
+          "description": "Minimum GB of free datastore space required for a backup to proceed. Only one of MinFreeDatastoreSpaceForBackupPercentage or MinFreeDatastoreSpaceForBackupGB may be set.",
+          "minimum": 0,
+          "markdownDescription": "Minimum GB of free datastore space required for a backup to proceed. Only one of MinFreeDatastoreSpaceForBackupPercentage or MinFreeDatastoreSpaceForBackupGB may be set.\n\n---\n\nRequired: No  \nType: Number  \nUpdate requires: No interruption\n"
+        },
+        "MaxConcurrentVmBackups": {
+          "type": "integer",
+          "description": "Maximum number of VMs that can be backed up concurrently from a vCenter.",
+          "minimum": 1,
+          "markdownDescription": "Maximum number of VMs that can be backed up concurrently from a vCenter.\n\n---\n\nRequired: No  \nType: Integer  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "Endpoint"
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "Provider configuration for a VMware vCenter resource.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "VmwareEsxiConfiguration": {
+      "type": "object",
+      "description": "Provider configuration for a VMware ESXi resource.",
+      "properties": {
+        "Endpoint": {
+          "type": "string",
+          "description": "The network endpoint (IP address, hostname, or FQDN) used to connect to the ESXi host.",
+          "minLength": 1,
+          "maxLength": 260,
+          "markdownDescription": "The network endpoint (IP address, hostname, or FQDN) used to connect to the ESXi host.\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 260  \nUpdate requires: No interruption\n"
+        },
+        "MaxConcurrentStreamsPerDatastore": {
+          "type": "integer",
+          "description": "Maximum number of concurrent backup streams per datastore.",
+          "minimum": 1,
+          "markdownDescription": "Maximum number of concurrent backup streams per datastore.\n\n---\n\nRequired: No  \nType: Integer  \nUpdate requires: No interruption\n"
+        },
+        "MinFreeDatastoreSpaceForBackupPercentage": {
+          "type": "number",
+          "description": "Minimum percentage of free datastore space required for a backup to proceed. Only one of MinFreeDatastoreSpaceForBackupPercentage or MinFreeDatastoreSpaceForBackupGB may be set.",
+          "minimum": 0,
+          "maximum": 100,
+          "markdownDescription": "Minimum percentage of free datastore space required for a backup to proceed. Only one of MinFreeDatastoreSpaceForBackupPercentage or MinFreeDatastoreSpaceForBackupGB may be set.\n\n---\n\nRequired: No  \nType: Number  \nUpdate requires: No interruption\n"
+        },
+        "MinFreeDatastoreSpaceForBackupGB": {
+          "type": "number",
+          "description": "Minimum GB of free datastore space required for a backup to proceed. Only one of MinFreeDatastoreSpaceForBackupPercentage or MinFreeDatastoreSpaceForBackupGB may be set.",
+          "minimum": 0,
+          "markdownDescription": "Minimum GB of free datastore space required for a backup to proceed. Only one of MinFreeDatastoreSpaceForBackupPercentage or MinFreeDatastoreSpaceForBackupGB may be set.\n\n---\n\nRequired: No  \nType: Number  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "Endpoint"
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "Provider configuration for a VMware ESXi resource.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "VmwareVmTargetConfiguration": {
+      "type": "object",
+      "description": "Target configuration for VMware VM targets discovered by this provider.",
+      "properties": {
+        "BackupConsistency": {
+          "type": "string",
+          "description": "The backup consistency level to use for VMware VM targets.",
+          "enum": [
+            "APP_CONSISTENT_FALLBACK_TO_CRASH_CONSISTENT",
+            "APP_CONSISTENT",
+            "CRASH_CONSISTENT"
+          ],
+          "markdownDescription": "The backup consistency level to use for VMware VM targets.\n\n---\n\nRequired: No  \nType: String  \nAllowed Values: APP_CONSISTENT_FALLBACK_TO_CRASH_CONSISTENT | APP_CONSISTENT | CRASH_CONSISTENT  \nUpdate requires: No interruption\n"
+        }
+      },
+      "additionalProperties": false,
+      "markdownDescription": "Target configuration for VMware VM targets discovered by this provider.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "ResourceProviderConfiguration": {
+      "type": "object",
+      "description": "The provider configuration. Exactly one member must be set, matching ProviderType.",
+      "properties": {
+        "MssqlServer": {
+          "$ref": "#/definitions/MssqlServerConfiguration"
+        },
+        "NasShare": {
+          "$ref": "#/definitions/NasShareConfiguration"
+        },
+        "OracledbServer": {
+          "$ref": "#/definitions/OracledbServerConfiguration"
+        },
+        "OracledbCluster": {
+          "$ref": "#/definitions/OracledbClusterConfiguration"
+        },
+        "ServerHost": {
+          "$ref": "#/definitions/ServerHostConfiguration"
+        },
+        "VmwareVcenter": {
+          "$ref": "#/definitions/VmwareVcenterConfiguration"
+        },
+        "VmwareEsxi": {
+          "$ref": "#/definitions/VmwareEsxiConfiguration"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "MssqlServer"
+          ]
+        },
+        {
+          "required": [
+            "NasShare"
+          ]
+        },
+        {
+          "required": [
+            "OracledbServer"
+          ]
+        },
+        {
+          "required": [
+            "OracledbCluster"
+          ]
+        },
+        {
+          "required": [
+            "ServerHost"
+          ]
+        },
+        {
+          "required": [
+            "VmwareVcenter"
+          ]
+        },
+        {
+          "required": [
+            "VmwareEsxi"
+          ]
+        }
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "The provider configuration. Exactly one member must be set, matching ProviderType.\n\n---\n\nRequired: No  \nUpdate requires: Replacement\n"
+    },
+    "ResourceTargetConfigurations": {
+      "type": "object",
+      "description": "Per-target-type configuration applied to targets this provider discovers.",
+      "properties": {
+        "MssqlDatabase": {
+          "$ref": "#/definitions/MssqlDatabaseTargetConfiguration"
+        },
+        "NasFilesystem": {
+          "$ref": "#/definitions/NasFilesystemTargetConfiguration"
+        },
+        "OracledbDatabase": {
+          "$ref": "#/definitions/OracledbDatabaseTargetConfiguration"
+        },
+        "ServerFilesystem": {
+          "$ref": "#/definitions/ServerFilesystemTargetConfiguration"
+        },
+        "VmwareVm": {
+          "$ref": "#/definitions/VmwareVmTargetConfiguration"
+        }
+      },
+      "additionalProperties": false,
+      "markdownDescription": "Per-target-type configuration applied to targets this provider discovers.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    }
+  },
+  "properties": {
+    "Arn": {
+      "type": "string",
+      "description": "The Amazon Resource Name (ARN) of the resource provider.",
+      "maxLength": 256,
+      "markdownDescription": "The Amazon Resource Name (ARN) of the resource provider.\n\n---\n\nRequired: No  \nType: String  \nMaximum Length: 256  \nPattern: ^arn:aws[a-z0-9-]{0,30}:backup-external:[a-z0-9-]{1,30}:[0-9]{12}:resource-provider:[a-z0-9-]{1,30}/[a-z0-9]{1,36}$  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "ApplianceArn": {
+      "type": "string",
+      "description": "The ARN of the appliance that connects to this resource provider. Changing this migrates the provider to the new appliance.",
+      "maxLength": 256,
+      "markdownDescription": "The ARN of the appliance that connects to this resource provider. Changing this migrates the provider to the new appliance.\n\n---\n\nRequired: Yes  \nType: String  \nMaximum Length: 256  \nPattern: ^arn:aws[a-z0-9-]{0,30}:backup-external:[a-z0-9-]{1,30}:[0-9]{12}:appliance:[a-zA-Z0-9-]{36}$  \nUpdate requires: Replacement\n"
+    },
+    "ProviderType": {
+      "type": "string",
+      "description": "The type of resource this provider represents. Set at create time and immutable.",
+      "enum": [
+        "MSSQL_SERVER",
+        "NAS_SHARE",
+        "ORACLEDB_CLUSTER",
+        "ORACLEDB_SERVER",
+        "SERVER_HOST",
+        "VMWARE_ESXI",
+        "VMWARE_VCENTER"
+      ],
+      "markdownDescription": "The type of resource this provider represents. Set at create time and immutable.\n\n---\n\nRequired: Yes  \nType: String  \nAllowed Values: MSSQL_SERVER | NAS_SHARE | ORACLEDB_CLUSTER | ORACLEDB_SERVER | SERVER_HOST | VMWARE_ESXI | VMWARE_VCENTER  \nUpdate requires: Replacement\n"
+    },
+    "Name": {
+      "type": "string",
+      "description": "A human-readable name for the resource provider.",
+      "maxLength": 64,
+      "markdownDescription": "A human-readable name for the resource provider.\n\n---\n\nRequired: No  \nType: String  \nMaximum Length: 64  \nUpdate requires: No interruption\n"
+    },
+    "ProviderConfiguration": {
+      "$ref": "#/definitions/ResourceProviderConfiguration"
+    },
+    "SecretConfigurationArn": {
+      "type": "string",
+      "description": "The ARN of the secret holding credentials used to connect to the resource.",
+      "minLength": 1,
+      "maxLength": 1024,
+      "markdownDescription": "The ARN of the secret holding credentials used to connect to the resource.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 1024  \nPattern: ^arn:aws[a-z0-9-]{0,30}:secretsmanager:[a-z0-9-]{1,30}:[0-9]{12}:secret:[a-zA-Z0-9/_+=.@-]{1,512}$  \nUpdate requires: No interruption\n"
+    },
+    "TargetConfiguration": {
+      "$ref": "#/definitions/ResourceTargetConfigurations"
+    },
+    "TargetTagsOnCreate": {
+      "type": "array",
+      "description": "Tags applied to each resource target at the time the target is created.",
+      "insertionOrder": false,
+      "uniqueItems": true,
+      "maxItems": 10,
+      "items": {
+        "$ref": "#/definitions/Tag"
+      },
+      "markdownDescription": "Tags applied to each resource target at the time the target is created.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
+    },
+    "TargetTagKeysToSync": {
+      "type": "array",
+      "description": "Native resource tag keys to sync onto the discovered resource targets.",
+      "insertionOrder": false,
+      "uniqueItems": true,
+      "maxItems": 10,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "markdownDescription": "\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 100  \nUpdate requires: No interruption\n"
+      },
+      "markdownDescription": "Native resource tag keys to sync onto the discovered resource targets.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
+    },
+    "AutoDeleteNotFoundTargetsAfterDays": {
+      "type": "integer",
+      "description": "Number of days after which a target no longer found at the resource is automatically deleted. -1 disables automatic deletion.",
+      "minimum": -1,
+      "markdownDescription": "Number of days after which a target no longer found at the resource is automatically deleted. -1 disables automatic deletion.\n\n---\n\nRequired: No  \nType: Integer  \nUpdate requires: No interruption\n"
+    },
+    "Tags": {
+      "type": "array",
+      "description": "The tags to associate with the resource provider. Applied at create time and reconciled on update.",
+      "insertionOrder": false,
+      "uniqueItems": true,
+      "maxItems": 200,
+      "items": {
+        "$ref": "#/definitions/Tag"
+      },
+      "markdownDescription": "The tags to associate with the resource provider. Applied at create time and reconciled on update.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
+    },
+    "Status": {
+      "type": "string",
+      "description": "The lifecycle/sync status of the resource provider.",
+      "enum": [
+        "DELETING",
+        "DELETION_FAILED",
+        "MIGRATING",
+        "MIGRATION_FAILED",
+        "SYNCING",
+        "SYNC_COMPLETED",
+        "SYNC_FAILED"
+      ],
+      "markdownDescription": "The lifecycle/sync status of the resource provider.\n\n---\n\nRequired: No  \nType: String  \nAllowed Values: DELETING | DELETION_FAILED | MIGRATING | MIGRATION_FAILED | SYNCING | SYNC_COMPLETED | SYNC_FAILED  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "StatusMessage": {
+      "type": "string",
+      "description": "A human-readable message describing the current status.",
+      "markdownDescription": "A human-readable message describing the current status.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "AgentComplianceStatus": {
+      "type": "string",
+      "description": "The compliance status of the provider's backup agent.",
+      "markdownDescription": "The compliance status of the provider's backup agent.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "AgentUpgradeStatus": {
+      "type": "string",
+      "description": "The upgrade status of the provider's backup agent.",
+      "markdownDescription": "The upgrade status of the provider's backup agent.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "AgentUpgradeStatusMessage": {
+      "type": "string",
+      "description": "A human-readable message describing the agent upgrade status.",
+      "markdownDescription": "A human-readable message describing the agent upgrade status.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "AgentVersionCurrent": {
+      "type": "string",
+      "description": "The currently installed backup agent version.",
+      "markdownDescription": "The currently installed backup agent version.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "AgentVersionLatest": {
+      "type": "string",
+      "description": "The latest available backup agent version.",
+      "markdownDescription": "The latest available backup agent version.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "LastSyncStartedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The time the most recent sync started.",
+      "markdownDescription": "The time the most recent sync started.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "LastSyncCompletedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The time the most recent sync completed.",
+      "markdownDescription": "The time the most recent sync completed.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "CreatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The time the resource provider was created.",
+      "markdownDescription": "The time the resource provider was created.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "UpdatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The time the resource provider was last updated.",
+      "markdownDescription": "The time the resource provider was last updated.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\nRead only property: Yes"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "ApplianceArn",
+    "ProviderType",
+    "ProviderConfiguration",
+    "TargetConfiguration"
+  ],
+  "readOnlyProperties": [
+    "/properties/Arn",
+    "/properties/Status",
+    "/properties/StatusMessage",
+    "/properties/AgentComplianceStatus",
+    "/properties/AgentUpgradeStatus",
+    "/properties/AgentUpgradeStatusMessage",
+    "/properties/AgentVersionCurrent",
+    "/properties/AgentVersionLatest",
+    "/properties/LastSyncStartedAt",
+    "/properties/LastSyncCompletedAt",
+    "/properties/CreatedAt",
+    "/properties/UpdatedAt"
+  ],
+  "createOnlyProperties": [
+    "/properties/ProviderType",
+    "/properties/ApplianceArn",
+    "/properties/ProviderConfiguration/NasShare"
+  ],
+  "primaryIdentifier": [
+    "/properties/Arn"
+  ],
+  "tagging": {
+    "taggable": true,
+    "tagOnCreate": true,
+    "tagUpdatable": true,
+    "cloudFormationSystemTags": true,
+    "tagProperty": "/properties/Tags",
+    "permissions": [
+      "backup-external:ListTags",
+      "backup-external:TagResource",
+      "backup-external:UntagResource"
+    ]
+  },
+  "handlers": {
+    "create": {
+      "permissions": [
+        "backup-external:CreateResourceProvider",
+        "backup-external:GetResourceProvider",
+        "backup-external:ListTags",
+        "backup-external:TagResource"
+      ]
+    },
+    "read": {
+      "permissions": [
+        "backup-external:GetResourceProvider",
+        "backup-external:ListTags"
+      ]
+    },
+    "update": {
+      "permissions": [
+        "backup-external:GetResourceProvider",
+        "backup-external:UpdateResourceProvider",
+        "backup-external:ListTags",
+        "backup-external:TagResource",
+        "backup-external:UntagResource"
+      ]
+    },
+    "delete": {
+      "permissions": [
+        "backup-external:GetResourceProvider",
+        "backup-external:DeleteResourceProvider",
+        "backup-external:ListTags"
+      ]
+    },
+    "list": {
+      "permissions": [
+        "backup-external:ListResourceProviders"
+      ]
+    }
+  },
+  "attributes": {
+    "Arn": {
+      "type": "string",
+      "description": "The Amazon Resource Name (ARN) of the resource provider.",
+      "maxLength": 256,
+      "markdownDescription": "The Amazon Resource Name (ARN) of the resource provider.\n\n---\n\nRequired: No  \nType: String  \nMaximum Length: 256  \nPattern: ^arn:aws[a-z0-9-]{0,30}:backup-external:[a-z0-9-]{1,30}:[0-9]{12}:resource-provider:[a-z0-9-]{1,30}/[a-z0-9]{1,36}$  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "Status": {
+      "type": "string",
+      "description": "The lifecycle/sync status of the resource provider.",
+      "enum": [
+        "DELETING",
+        "DELETION_FAILED",
+        "MIGRATING",
+        "MIGRATION_FAILED",
+        "SYNCING",
+        "SYNC_COMPLETED",
+        "SYNC_FAILED"
+      ],
+      "markdownDescription": "The lifecycle/sync status of the resource provider.\n\n---\n\nRequired: No  \nType: String  \nAllowed Values: DELETING | DELETION_FAILED | MIGRATING | MIGRATION_FAILED | SYNCING | SYNC_COMPLETED | SYNC_FAILED  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "StatusMessage": {
+      "type": "string",
+      "description": "A human-readable message describing the current status.",
+      "markdownDescription": "A human-readable message describing the current status.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "AgentComplianceStatus": {
+      "type": "string",
+      "description": "The compliance status of the provider's backup agent.",
+      "markdownDescription": "The compliance status of the provider's backup agent.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "AgentUpgradeStatus": {
+      "type": "string",
+      "description": "The upgrade status of the provider's backup agent.",
+      "markdownDescription": "The upgrade status of the provider's backup agent.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "AgentUpgradeStatusMessage": {
+      "type": "string",
+      "description": "A human-readable message describing the agent upgrade status.",
+      "markdownDescription": "A human-readable message describing the agent upgrade status.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "AgentVersionCurrent": {
+      "type": "string",
+      "description": "The currently installed backup agent version.",
+      "markdownDescription": "The currently installed backup agent version.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "AgentVersionLatest": {
+      "type": "string",
+      "description": "The latest available backup agent version.",
+      "markdownDescription": "The latest available backup agent version.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "LastSyncStartedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The time the most recent sync started.",
+      "markdownDescription": "The time the most recent sync started.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "LastSyncCompletedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The time the most recent sync completed.",
+      "markdownDescription": "The time the most recent sync completed.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "CreatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The time the resource provider was created.",
+      "markdownDescription": "The time the resource provider was created.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "UpdatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The time the resource provider was last updated.",
+      "markdownDescription": "The time the resource provider was last updated.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\nRead only property: Yes"
+    }
+  }
+}

@@ -58,6 +58,32 @@
       ],
       "additionalProperties": false,
       "markdownDescription": "\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "FlowTag": {
+      "type": "object",
+      "description": "A key-value pair to associate with the flow resource.",
+      "properties": {
+        "Key": {
+          "type": "string",
+          "description": "The key name of the tag.",
+          "minLength": 1,
+          "maxLength": 128,
+          "markdownDescription": "The key name of the tag.\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 128  \nUpdate requires: No interruption\n"
+        },
+        "Value": {
+          "type": "string",
+          "description": "The value for the tag.",
+          "minLength": 0,
+          "maxLength": 256,
+          "markdownDescription": "The value for the tag.\n\n---\n\nRequired: Yes  \nType: String  \nMaximum Length: 256  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "Key",
+        "Value"
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "A key-value pair to associate with the flow resource.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
     }
   },
   "properties": {
@@ -114,6 +140,16 @@
         "$ref": "#/definitions/StepAliasMapping"
       },
       "markdownDescription": "\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "Tags": {
+      "type": "array",
+      "description": "A list of key-value pairs to associate with the flow resource.",
+      "insertionOrder": false,
+      "items": {
+        "$ref": "#/definitions/FlowTag"
+      },
+      "maxItems": 200,
+      "markdownDescription": "A list of key-value pairs to associate with the flow resource.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
     }
   },
   "required": [
@@ -136,20 +172,26 @@
     "create": {
       "permissions": [
         "quicksight:CreateFlow",
-        "quicksight:DescribeFlow"
+        "quicksight:DescribeFlow",
+        "quicksight:TagResource",
+        "quicksight:ListTagsForResource"
       ]
     },
     "read": {
       "permissions": [
         "quicksight:DescribeFlow",
-        "quicksight:GetFlowPermissions"
+        "quicksight:GetFlowPermissions",
+        "quicksight:ListTagsForResource"
       ]
     },
     "update": {
       "permissions": [
         "quicksight:UpdateFlow",
         "quicksight:UpdateFlowPermissions",
-        "quicksight:DescribeFlow"
+        "quicksight:DescribeFlow",
+        "quicksight:TagResource",
+        "quicksight:UntagResource",
+        "quicksight:ListTagsForResource"
       ]
     },
     "delete": {
@@ -172,10 +214,16 @@
     "/properties/Permissions"
   ],
   "tagging": {
-    "taggable": false,
-    "tagOnCreate": false,
-    "tagUpdatable": false,
-    "cloudFormationSystemTags": false
+    "taggable": true,
+    "tagOnCreate": true,
+    "tagUpdatable": true,
+    "tagProperty": "/properties/Tags",
+    "cloudFormationSystemTags": false,
+    "permissions": [
+      "quicksight:TagResource",
+      "quicksight:UntagResource",
+      "quicksight:ListTagsForResource"
+    ]
   },
   "attributes": {
     "Arn": {
