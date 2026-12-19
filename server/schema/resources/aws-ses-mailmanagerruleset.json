@@ -135,7 +135,7 @@
           "type": "string",
           "maxLength": 2048,
           "minLength": 20,
-          "markdownDescription": "\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 20  \nMaximum Length: 2048  \nPattern: ^arn:(aws|aws-cn|aws-us-gov|aws-eusc):sns:[a-z]{2}-[a-z]+-\\d{1}:\\d{12}:[\\w\\-]{1,256}$  \nUpdate requires: No interruption\n"
+          "markdownDescription": "\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 20  \nMaximum Length: 2048  \nPattern: ^arn:(aws|aws-cn|aws-us-gov|aws-eusc):sns:[a-z]{2}-([a-z]+-)+\\d{1}:\\d{12}:[\\w\\-]{1,256}$  \nUpdate requires: No interruption\n"
         },
         "RoleArn": {
           "type": "string",
@@ -304,6 +304,151 @@
         "FunctionArn",
         "InvocationType",
         "RoleArn"
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "LambdaReplyEngine": {
+      "type": "object",
+      "properties": {
+        "FunctionArn": {
+          "type": "string",
+          "maxLength": 2048,
+          "minLength": 20,
+          "markdownDescription": "\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 20  \nMaximum Length: 2048  \nPattern: ^[a-zA-Z0-9:_/+=,@.#-]+$  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "FunctionArn"
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "AgentCoreRuntimeReplyEngine": {
+      "type": "object",
+      "properties": {
+        "AgentRuntimeArn": {
+          "type": "string",
+          "maxLength": 2048,
+          "minLength": 20,
+          "markdownDescription": "\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 20  \nMaximum Length: 2048  \nPattern: ^arn:aws[a-zA-Z-]*:bedrock-agentcore:[a-z0-9-]+:[0-9]{12}:runtime/[a-zA-Z0-9_-]+$  \nUpdate requires: No interruption\n"
+        },
+        "RuntimeQualifier": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1,
+          "markdownDescription": "\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 100  \nPattern: ^[a-zA-Z0-9_-]+$  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "AgentRuntimeArn"
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "AgentCoreHarnessReplyEngine": {
+      "type": "object",
+      "properties": {
+        "AgentHarnessArn": {
+          "type": "string",
+          "maxLength": 2048,
+          "minLength": 20,
+          "markdownDescription": "\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 20  \nMaximum Length: 2048  \nPattern: ^arn:aws[a-zA-Z-]*:bedrock-agentcore:[a-z0-9-]+:[0-9]{12}:harness/[a-zA-Z][a-zA-Z0-9_]{0,39}-[a-zA-Z0-9]{10}$  \nUpdate requires: No interruption\n"
+        },
+        "HarnessQualifier": {
+          "type": "string",
+          "maxLength": 48,
+          "minLength": 1,
+          "markdownDescription": "\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 48  \nPattern: ^[a-zA-Z][a-zA-Z0-9_]{0,47}$  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "AgentHarnessArn"
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "ReplyEngine": {
+      "oneOf": [
+        {
+          "type": "object",
+          "title": "Lambda",
+          "properties": {
+            "Lambda": {
+              "$ref": "#/definitions/LambdaReplyEngine"
+            }
+          },
+          "required": [
+            "Lambda"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "title": "AgentCoreRuntime",
+          "properties": {
+            "AgentCoreRuntime": {
+              "$ref": "#/definitions/AgentCoreRuntimeReplyEngine"
+            }
+          },
+          "required": [
+            "AgentCoreRuntime"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "title": "AgentCoreHarness",
+          "properties": {
+            "AgentCoreHarness": {
+              "$ref": "#/definitions/AgentCoreHarnessReplyEngine"
+            }
+          },
+          "required": [
+            "AgentCoreHarness"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ReplyAction": {
+      "type": "object",
+      "properties": {
+        "ActionFailurePolicy": {
+          "$ref": "#/definitions/ActionFailurePolicy"
+        },
+        "RoleArn": {
+          "type": "string",
+          "maxLength": 2048,
+          "minLength": 20,
+          "markdownDescription": "\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 20  \nMaximum Length: 2048  \nPattern: ^[a-zA-Z0-9:_/+=,@.#-]+$  \nUpdate requires: No interruption\n"
+        },
+        "Engine": {
+          "$ref": "#/definitions/ReplyEngine"
+        },
+        "FromEmailAddress": {
+          "type": "string",
+          "maxLength": 998,
+          "minLength": 1,
+          "markdownDescription": "\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 998  \nPattern: ^[^\\r\\n]*$  \nUpdate requires: No interruption\n"
+        },
+        "RetryTimeMinutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2160,
+          "markdownDescription": "\n\n---\n\nRequired: No  \nType: Integer  \nUpdate requires: No interruption\n"
+        },
+        "ConfigurationSetName": {
+          "type": "string",
+          "maxLength": 64,
+          "minLength": 1,
+          "markdownDescription": "\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 64  \nPattern: ^[a-zA-Z0-9_-]+$  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "RoleArn",
+        "Engine",
+        "FromEmailAddress"
       ],
       "additionalProperties": false,
       "markdownDescription": "\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
@@ -556,6 +701,19 @@
           },
           "required": [
             "InvokeLambda"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "title": "Reply",
+          "properties": {
+            "Reply": {
+              "$ref": "#/definitions/ReplyAction"
+            }
+          },
+          "required": [
+            "Reply"
           ],
           "additionalProperties": false
         }
@@ -1115,9 +1273,9 @@
         },
         "S3Bucket": {
           "type": "string",
-          "maxLength": 62,
+          "maxLength": 63,
           "minLength": 1,
-          "markdownDescription": "\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 62  \nPattern: ^[a-zA-Z0-9.-]+$  \nUpdate requires: No interruption\n"
+          "markdownDescription": "\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 63  \nPattern: ^[a-zA-Z0-9.-]+$  \nUpdate requires: No interruption\n"
         },
         "S3Prefix": {
           "type": "string",
@@ -1165,13 +1323,13 @@
           "type": "string",
           "maxLength": 128,
           "minLength": 1,
-          "markdownDescription": "\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 128  \nPattern: ^[a-zA-Z0-9/_\\+=\\.:@\\-]+$  \nUpdate requires: No interruption\n"
+          "markdownDescription": "\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 128  \nUpdate requires: No interruption\n"
         },
         "Value": {
           "type": "string",
           "maxLength": 256,
           "minLength": 0,
-          "markdownDescription": "\n\n---\n\nRequired: Yes  \nType: String  \nMaximum Length: 256  \nPattern: ^[a-zA-Z0-9/_\\+=\\.:@\\-]*$  \nUpdate requires: No interruption\n"
+          "markdownDescription": "\n\n---\n\nRequired: Yes  \nType: String  \nMaximum Length: 256  \nUpdate requires: No interruption\n"
         }
       },
       "required": [

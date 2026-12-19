@@ -60,6 +60,123 @@
       "type": "string",
       "markdownDescription": "An analysis type.\n\n---\n\nRequired: No  \nType: String  \nAllowed Values: TLS_SNI | HTTP_HOST  \nUpdate requires: No interruption\n"
     },
+    "NatGatewayMapping": {
+      "description": "A mapping to a NAT gateway that a proxy-mode firewall proxies egress traffic through.",
+      "type": "object",
+      "properties": {
+        "NatGatewayId": {
+          "description": "The unique identifier of a NAT gateway.",
+          "type": "string",
+          "markdownDescription": "The unique identifier of a NAT gateway.\n\n---\n\nRequired: Yes  \nType: String  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "NatGatewayId"
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "A mapping to a NAT gateway that a proxy-mode firewall proxies egress traffic through.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "NatGatewayCreateMapping": {
+      "description": "A request for Network Firewall to create a NAT gateway for a proxy-mode firewall, one per Availability Zone the firewall serves. Network Firewall creates the NAT gateway in the specified subnet and the firewall proxies egress traffic through it. The NAT subnet must be a different subnet than the firewall endpoint subnet in the same Availability Zone.",
+      "type": "object",
+      "properties": {
+        "SubnetId": {
+          "description": "The unique identifier of the subnet that Network Firewall creates the NAT gateway in. This must be a public subnet with a route to an internet gateway.",
+          "type": "string",
+          "markdownDescription": "The unique identifier of the subnet that Network Firewall creates the NAT gateway in. This must be a public subnet with a route to an internet gateway.\n\n---\n\nRequired: Yes  \nType: String  \nUpdate requires: No interruption\n"
+        },
+        "AllocationIds": {
+          "description": "The allocation IDs of the Elastic IP addresses to assign to the NAT gateway. At least one is required.",
+          "type": "array",
+          "insertionOrder": false,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "markdownDescription": "\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\n"
+          },
+          "markdownDescription": "The allocation IDs of the Elastic IP addresses to assign to the NAT gateway. At least one is required.\n\n---\n\nRequired: Yes  \nType: Array  \nUpdate requires: No interruption\n"
+        },
+        "PrivateIps": {
+          "description": "The private IPv4 addresses for the NAT gateway, from the NAT subnet's range. Specify one for each Elastic IP in AllocationIds.",
+          "type": "array",
+          "insertionOrder": false,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "markdownDescription": "\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\n"
+          },
+          "markdownDescription": "The private IPv4 addresses for the NAT gateway, from the NAT subnet's range. Specify one for each Elastic IP in AllocationIds.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "SubnetId",
+        "AllocationIds"
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "A request for Network Firewall to create a NAT gateway for a proxy-mode firewall, one per Availability Zone the firewall serves. Network Firewall creates the NAT gateway in the specified subnet and the firewall proxies egress traffic through it. The NAT subnet must be a different subnet than the firewall endpoint subnet in the same Availability Zone.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "ListenerProperty": {
+      "description": "A port and protocol that a proxy-mode firewall's proxy listener accepts traffic on.",
+      "type": "object",
+      "properties": {
+        "Port": {
+          "description": "The port the proxy listener accepts traffic on.",
+          "type": "integer",
+          "markdownDescription": "The port the proxy listener accepts traffic on.\n\n---\n\nRequired: No  \nType: Integer  \nUpdate requires: No interruption\n"
+        },
+        "Type": {
+          "description": "The protocol the proxy listener uses.",
+          "enum": [
+            "HTTP",
+            "HTTPS"
+          ],
+          "type": "string",
+          "markdownDescription": "The protocol the proxy listener uses.\n\n---\n\nRequired: No  \nType: String  \nAllowed Values: HTTP | HTTPS  \nUpdate requires: No interruption\n"
+        }
+      },
+      "additionalProperties": false,
+      "markdownDescription": "A port and protocol that a proxy-mode firewall's proxy listener accepts traffic on.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "ProxySettings": {
+      "description": "The proxy listener configuration for a proxy-mode (no source preservation) firewall.",
+      "type": "object",
+      "properties": {
+        "ListenerProperties": {
+          "type": "array",
+          "insertionOrder": false,
+          "items": {
+            "$ref": "#/definitions/ListenerProperty"
+          },
+          "markdownDescription": "\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
+        }
+      },
+      "additionalProperties": false,
+      "markdownDescription": "The proxy listener configuration for a proxy-mode (no source preservation) firewall.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "VpcEndpoint": {
+      "description": "The VPC and endpoint subnets for a proxy-mode firewall. To create a proxy-mode firewall, provide this and NatGatewayCreateMappings instead of the top-level VpcId and SubnetMappings. VpcId can't be changed after creation. To add an Availability Zone, add an endpoint subnet in that zone here together with a matching NatGatewayCreateMappings entry; to remove an Availability Zone, remove its endpoint subnet.",
+      "type": "object",
+      "properties": {
+        "VpcId": {
+          "description": "The unique identifier of the VPC for the firewall endpoint.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "markdownDescription": "The unique identifier of the VPC for the firewall endpoint.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 128  \nPattern: ^vpc-[0-9a-f]+$  \nUpdate requires: No interruption\n"
+        },
+        "SubnetMappings": {
+          "type": "array",
+          "insertionOrder": false,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/definitions/SubnetMapping"
+          },
+          "markdownDescription": "\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
+        }
+      },
+      "additionalProperties": false,
+      "markdownDescription": "The VPC and endpoint subnets for a proxy-mode firewall. To create a proxy-mode firewall, provide this and NatGatewayCreateMappings instead of the top-level VpcId and SubnetMappings. VpcId can't be changed after creation. To add an Availability Zone, add an endpoint subnet in that zone here together with a matching NatGatewayCreateMappings entry; to remove an Availability Zone, remove its endpoint subnet.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
     "Tag": {
       "type": "object",
       "properties": {
@@ -176,6 +293,57 @@
       "description": "The types of analysis to enable for the firewall. Can be TLS_SNI, HTTP_HOST, or both.",
       "markdownDescription": "The types of analysis to enable for the firewall. Can be TLS_SNI, HTTP_HOST, or both.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
     },
+    "NoSourcePreservation": {
+      "description": "Deprecated. You don't need to specify this property: a firewall that you create with VpcEndpoint and NatGatewayCreateMappings is a proxy-mode firewall. Network Firewall still accepts true, and returns true for a proxy-mode firewall. You can't change this setting after you create the firewall.",
+      "type": "boolean",
+      "markdownDescription": "Deprecated. You don't need to specify this property: a firewall that you create with VpcEndpoint and NatGatewayCreateMappings is a proxy-mode firewall. Network Firewall still accepts true, and returns true for a proxy-mode firewall. You can't change this setting after you create the firewall.\n\n---\n\nRequired: No  \nType: Boolean  \nUpdate requires: Replacement\n"
+    },
+    "NatGatewayMappings": {
+      "type": "array",
+      "insertionOrder": false,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/definitions/NatGatewayMapping"
+      },
+      "description": "Deprecated. Attaching an existing NAT gateway to a proxy-mode firewall is no longer supported; use NatGatewayCreateMappings so that Network Firewall creates the NAT gateway. A template that sets this property fails.",
+      "markdownDescription": "Deprecated. Attaching an existing NAT gateway to a proxy-mode firewall is no longer supported; use NatGatewayCreateMappings so that Network Firewall creates the NAT gateway. A template that sets this property fails.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
+    },
+    "NatGatewayCreateMappings": {
+      "type": "array",
+      "insertionOrder": false,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/definitions/NatGatewayCreateMapping"
+      },
+      "description": "NAT gateways for Network Firewall to create and manage for a proxy-mode firewall, one per Availability Zone the firewall serves. Network Firewall creates each NAT gateway in the given subnet with the given Elastic IPs. To expand the firewall into a new Availability Zone, add an endpoint subnet in that zone to VpcEndpoint.SubnetMappings and a matching entry here. This property is write-only: Network Firewall does not return it.",
+      "markdownDescription": "NAT gateways for Network Firewall to create and manage for a proxy-mode firewall, one per Availability Zone the firewall serves. Network Firewall creates each NAT gateway in the given subnet with the given Elastic IPs. To expand the firewall into a new Availability Zone, add an endpoint subnet in that zone to VpcEndpoint.SubnetMappings and a matching entry here. This property is write-only: Network Firewall does not return it.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
+    },
+    "DeleteAssociatedNatGateways": {
+      "description": "Whether deleting a proxy-mode firewall also deletes the NAT gateways that Network Firewall created for it from NatGatewayCreateMappings. Defaults to true. Set to false to keep the NAT gateways; they are released from the firewall and keep working as regular NAT gateways. Elastic IP addresses are never released. NAT gateways that Network Firewall did not create are never deleted. Ignored for a firewall that preserves source IP addresses. This property is write-only.",
+      "type": "boolean",
+      "default": true,
+      "markdownDescription": "Whether deleting a proxy-mode firewall also deletes the NAT gateways that Network Firewall created for it from NatGatewayCreateMappings. Defaults to true. Set to false to keep the NAT gateways; they are released from the firewall and keep working as regular NAT gateways. Elastic IP addresses are never released. NAT gateways that Network Firewall did not create are never deleted. Ignored for a firewall that preserves source IP addresses. This property is write-only.\n\n---\n\nRequired: No  \nType: Boolean  \nUpdate requires: No interruption\n"
+    },
+    "TransparentFilteringNatScope": {
+      "description": "For a proxy-mode firewall, how Network Firewall handles traffic that isn't sent to the proxy (transparent traffic) after inspecting it. NAT_ALL sends it out through the firewall's NAT gateway, translating its source address. NAT_NONE returns it to the network without translation. If you don't specify it for a proxy-mode firewall, Network Firewall uses NAT_ALL. You can't change this setting after you create the firewall.",
+      "type": "string",
+      "enum": [
+        "NAT_ALL",
+        "NAT_NONE"
+      ],
+      "markdownDescription": "For a proxy-mode firewall, how Network Firewall handles traffic that isn't sent to the proxy (transparent traffic) after inspecting it. NAT_ALL sends it out through the firewall's NAT gateway, translating its source address. NAT_NONE returns it to the network without translation. If you don't specify it for a proxy-mode firewall, Network Firewall uses NAT_ALL. You can't change this setting after you create the firewall.\n\n---\n\nRequired: No  \nType: String  \nAllowed Values: NAT_ALL | NAT_NONE  \nUpdate requires: Replacement\n"
+    },
+    "ProxySettings": {
+      "$ref": "#/definitions/ProxySettings"
+    },
+    "VpcEndpoint": {
+      "$ref": "#/definitions/VpcEndpoint"
+    },
+    "NumberOfAssociations": {
+      "description": "The number of VPC endpoint associations attached to the firewall.",
+      "type": "integer",
+      "markdownDescription": "The number of VPC endpoint associations attached to the firewall.\n\n---\n\nRequired: No  \nType: Integer  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
     "Tags": {
       "type": "array",
       "insertionOrder": false,
@@ -206,14 +374,25 @@
     "/properties/FirewallArn",
     "/properties/FirewallId",
     "/properties/TransitGatewayAttachmentId",
-    "/properties/EndpointIds"
+    "/properties/EndpointIds",
+    "/properties/NumberOfAssociations"
+  ],
+  "writeOnlyProperties": [
+    "/properties/NatGatewayCreateMappings",
+    "/properties/DeleteAssociatedNatGateways"
+  ],
+  "deprecatedProperties": [
+    "/properties/NatGatewayMappings",
+    "/properties/NoSourcePreservation"
   ],
   "primaryIdentifier": [
     "/properties/FirewallArn"
   ],
   "createOnlyProperties": [
     "/properties/VpcId",
-    "/properties/FirewallName"
+    "/properties/FirewallName",
+    "/properties/NoSourcePreservation",
+    "/properties/TransparentFilteringNatScope"
   ],
   "handlers": {
     "create": {
@@ -222,6 +401,12 @@
         "ec2:DescribeVpcEndpoints",
         "ec2:DescribeSubnets",
         "ec2:DescribeVpcs",
+        "ec2:DescribeNatGateways",
+        "ec2:CreateNatGateway",
+        "ec2:DescribeAddresses",
+        "ec2:AttachApplianceToNatGateway",
+        "ec2:DetachApplianceFromNatGateway",
+        "ec2:CreateNetworkInterfacePermission",
         "iam:CreateServiceLinkedRole",
         "network-firewall:CreateFirewall",
         "network-firewall:DescribeFirewallPolicy",
@@ -230,7 +415,9 @@
         "network-firewall:AssociateSubnets",
         "network-firewall:AssociateAvailabilityZones",
         "network-firewall:AssociateFirewallPolicy",
-        "network-firewall:DescribeFirewall"
+        "network-firewall:DescribeFirewall",
+        "route53:AssociateVPCWithHostedZone",
+        "route53:DisassociateVPCFromHostedZone"
       ]
     },
     "read": {
@@ -241,6 +428,13 @@
     },
     "update": {
       "permissions": [
+        "ec2:DescribeNatGateways",
+        "ec2:CreateNatGateway",
+        "ec2:DescribeAddresses",
+        "ec2:AttachApplianceToNatGateway",
+        "ec2:DetachApplianceFromNatGateway",
+        "ec2:CreateNetworkInterfacePermission",
+        "ec2:DeleteNetworkInterfacePermission",
         "network-firewall:AssociateSubnets",
         "network-firewall:DisassociateSubnets",
         "network-firewall:UpdateFirewallDescription",
@@ -254,20 +448,27 @@
         "network-firewall:UpdateFirewallAnalysisSettings",
         "network-firewall:DisassociateAvailabilityZones",
         "network-firewall:AssociateAvailabilityZones",
-        "network-firewall:UpdateAvailabilityZoneChangeProtection"
+        "network-firewall:UpdateAvailabilityZoneChangeProtection",
+        "network-firewall:UpdateProxySettings",
+        "route53:AssociateVPCWithHostedZone",
+        "route53:DisassociateVPCFromHostedZone"
       ]
     },
     "delete": {
       "permissions": [
         "ec2:DeleteVpcEndpoints",
         "ec2:DescribeRouteTables",
+        "ec2:DetachApplianceFromNatGateway",
+        "ec2:DeleteNatGateway",
+        "ec2:DeleteNetworkInterfacePermission",
         "logs:DescribeLogGroups",
         "logs:DescribeResourcePolicies",
         "logs:GetLogDelivery",
         "logs:ListLogDeliveries",
         "network-firewall:DeleteFirewall",
         "network-firewall:UntagResource",
-        "network-firewall:DescribeFirewall"
+        "network-firewall:DescribeFirewall",
+        "route53:DisassociateVPCFromHostedZone"
       ]
     },
     "list": {
@@ -299,6 +500,11 @@
         "$ref": "#/definitions/EndpointId"
       },
       "markdownDescription": "\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "NumberOfAssociations": {
+      "description": "The number of VPC endpoint associations attached to the firewall.",
+      "type": "integer",
+      "markdownDescription": "The number of VPC endpoint associations attached to the firewall.\n\n---\n\nRequired: No  \nType: Integer  \nUpdate requires: No interruption\nRead only property: Yes"
     }
   }
 }

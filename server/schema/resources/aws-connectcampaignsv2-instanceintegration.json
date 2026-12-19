@@ -1,0 +1,140 @@
+{
+  "typeName": "AWS::ConnectCampaignsV2::InstanceIntegration",
+  "description": "Resource Type definition for AWS::ConnectCampaignsV2::InstanceIntegration. Associates a single integration (Customer Profiles, Q in Connect, or Lambda) with an Amazon Connect instance for Outbound Campaigns. One resource models one integration.",
+  "sourceUrl": "https://github.com/aws-cloudformation/aws-cloudformation-resource-providers-connect-campaigns",
+  "definitions": {
+    "InstanceId": {
+      "type": "string",
+      "maxLength": 256,
+      "minLength": 0,
+      "description": "Amazon Connect Instance Id",
+      "markdownDescription": "Amazon Connect Instance Id\n\n---\n\nRequired: No  \nType: String  \nMaximum Length: 256  \nPattern: ^[a-zA-Z0-9_\\-.]*$  \nUpdate requires: No interruption\n"
+    },
+    "IntegrationArn": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 20,
+      "description": "ARN of the integrated resource: a Customer Profiles DomainArn, a Q in Connect KnowledgeBaseArn, or a Lambda FunctionArn, depending on IntegrationType.",
+      "markdownDescription": "ARN of the integrated resource: a Customer Profiles DomainArn, a Q in Connect KnowledgeBaseArn, or a Lambda FunctionArn, depending on IntegrationType.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 20  \nMaximum Length: 500  \nPattern: ^arn:.*$  \nUpdate requires: No interruption\n"
+    },
+    "IntegrationType": {
+      "type": "string",
+      "description": "The type of the integrated resource.",
+      "enum": [
+        "CUSTOMER_PROFILES",
+        "Q_CONNECT",
+        "LAMBDA"
+      ],
+      "markdownDescription": "The type of the integrated resource.\n\n---\n\nRequired: No  \nType: String  \nAllowed Values: CUSTOMER_PROFILES | Q_CONNECT | LAMBDA  \nUpdate requires: No interruption\n"
+    },
+    "ObjectTypeNames": {
+      "type": "object",
+      "description": "Map of Customer Profiles ObjectTypeName per event type. Only valid for CUSTOMER_PROFILES integrations, and the only field that can be updated in place.",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^.+$": {
+          "type": "string",
+          "maxLength": 255,
+          "minLength": 1,
+          "markdownDescription": "\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 255  \nUpdate requires: No interruption\n"
+        }
+      },
+      "markdownDescription": "Map of Customer Profiles ObjectTypeName per event type. Only valid for CUSTOMER_PROFILES integrations, and the only field that can be updated in place.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    }
+  },
+  "properties": {
+    "ConnectInstanceId": {
+      "$ref": "#/definitions/InstanceId"
+    },
+    "IntegrationType": {
+      "$ref": "#/definitions/IntegrationType"
+    },
+    "IntegrationArn": {
+      "$ref": "#/definitions/IntegrationArn"
+    },
+    "ObjectTypeNames": {
+      "$ref": "#/definitions/ObjectTypeNames"
+    }
+  },
+  "required": [
+    "ConnectInstanceId",
+    "IntegrationType",
+    "IntegrationArn"
+  ],
+  "createOnlyProperties": [
+    "/properties/ConnectInstanceId",
+    "/properties/IntegrationType",
+    "/properties/IntegrationArn"
+  ],
+  "primaryIdentifier": [
+    "/properties/ConnectInstanceId",
+    "/properties/IntegrationArn"
+  ],
+  "replacementStrategy": "delete_then_create",
+  "tagging": {
+    "taggable": false,
+    "tagOnCreate": false,
+    "tagUpdatable": false,
+    "cloudFormationSystemTags": false
+  },
+  "handlers": {
+    "create": {
+      "timeoutInMinutes": 15,
+      "permissions": [
+        "connect-campaigns:PutConnectInstanceIntegration",
+        "connect-campaigns:ListConnectInstanceIntegrations",
+        "lambda:AddPermission",
+        "profile:GetDomain",
+        "profile:GetProfileObjectType",
+        "profile:GetProfileObjectTypeTemplate",
+        "wisdom:GetKnowledgeBase",
+        "wisdom:TagResource",
+        "iam:PutRolePolicy"
+      ]
+    },
+    "read": {
+      "permissions": [
+        "connect-campaigns:ListConnectInstanceIntegrations",
+        "lambda:GetPolicy"
+      ]
+    },
+    "update": {
+      "timeoutInMinutes": 15,
+      "permissions": [
+        "connect-campaigns:PutConnectInstanceIntegration",
+        "connect-campaigns:ListConnectInstanceIntegrations",
+        "profile:GetDomain",
+        "profile:GetProfileObjectType",
+        "profile:GetProfileObjectTypeTemplate",
+        "iam:PutRolePolicy"
+      ]
+    },
+    "delete": {
+      "timeoutInMinutes": 15,
+      "permissions": [
+        "connect-campaigns:DeleteConnectInstanceIntegration",
+        "connect-campaigns:ListConnectInstanceIntegrations",
+        "lambda:RemovePermission",
+        "wisdom:UntagResource",
+        "iam:DeleteRolePolicy"
+      ]
+    },
+    "list": {
+      "handlerSchema": {
+        "properties": {
+          "ConnectInstanceId": {
+            "$ref": "resource-schema.json#/properties/ConnectInstanceId"
+          }
+        },
+        "required": [
+          "ConnectInstanceId"
+        ]
+      },
+      "permissions": [
+        "connect-campaigns:ListConnectInstanceIntegrations"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "attributes": {}
+}

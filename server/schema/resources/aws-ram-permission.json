@@ -27,6 +27,11 @@
       "type": "string",
       "markdownDescription": "\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\nRead only property: Yes"
     },
+    "Status": {
+      "description": "The status of the permission. Set DEPRECATED to stop the permission from being attached to new resource shares or receiving new versions; set ATTACHABLE to restore it. A permission is created ATTACHABLE, so Status can only be changed by a subsequent update.",
+      "type": "string",
+      "markdownDescription": "The status of the permission. Set DEPRECATED to stop the permission from being attached to new resource shares or receiving new versions; set ATTACHABLE to restore it. A permission is created ATTACHABLE, so Status can only be changed by a subsequent update.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\n"
+    },
     "ResourceType": {
       "description": "The resource type this permission can be used with.",
       "type": "string",
@@ -36,6 +41,16 @@
       "description": "Policy template for the permission.",
       "type": "object",
       "markdownDescription": "Policy template for the permission.\n\n---\n\nRequired: Yes  \nUpdate requires: Replacement\n"
+    },
+    "PermissionTemplateParameters": {
+      "description": "The template parameters declared by the permission's policy template, each with a name, type, and description.",
+      "type": "array",
+      "insertionOrder": false,
+      "maxItems": 100,
+      "items": {
+        "$ref": "#/definitions/PermissionTemplateParameterDeclaration"
+      },
+      "markdownDescription": "The template parameters declared by the permission's policy template, each with a name, type, and description.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: Replacement\n"
     },
     "Tags": {
       "type": "array",
@@ -64,9 +79,45 @@
   "createOnlyProperties": [
     "/properties/Name",
     "/properties/ResourceType",
-    "/properties/PolicyTemplate"
+    "/properties/PolicyTemplate",
+    "/properties/PermissionTemplateParameters"
+  ],
+  "writeOnlyProperties": [
+    "/properties/PermissionTemplateParameters"
   ],
   "definitions": {
+    "PermissionTemplateParameterDeclaration": {
+      "description": "A template parameter declared by a customer managed permission's policy template. The name is used as the placeholder in the policy template using the syntax @{parameterName}.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Name": {
+          "description": "The name of the template parameter.",
+          "type": "string",
+          "markdownDescription": "The name of the template parameter.\n\n---\n\nRequired: Yes  \nType: String  \nUpdate requires: No interruption\n"
+        },
+        "Type": {
+          "description": "The type of the template parameter. STRING substitutes a single string value directly into the template; STRING_LIST expands one or more string values to an array in the rendered policy.",
+          "type": "string",
+          "enum": [
+            "STRING",
+            "STRING_LIST"
+          ],
+          "markdownDescription": "The type of the template parameter. STRING substitutes a single string value directly into the template; STRING_LIST expands one or more string values to an array in the rendered policy.\n\n---\n\nRequired: Yes  \nType: String  \nAllowed Values: STRING | STRING_LIST  \nUpdate requires: No interruption\n"
+        },
+        "Description": {
+          "description": "A description of the template parameter that helps consumers understand what value to provide.",
+          "type": "string",
+          "markdownDescription": "A description of the template parameter that helps consumers understand what value to provide.\n\n---\n\nRequired: Yes  \nType: String  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "Name",
+        "Type",
+        "Description"
+      ],
+      "markdownDescription": "A template parameter declared by a customer managed permission's policy template. The name is used as the placeholder in the policy template using the syntax @{parameterName}.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
     "Tag": {
       "type": "object",
       "additionalProperties": false,
@@ -125,6 +176,7 @@
         "ram:ReplacePermissionAssociations",
         "ram:ListReplacePermissionAssociationsWork",
         "ram:ListPermissionVersions",
+        "ram:UpdatePermission",
         "ram:UntagResource",
         "ram:TagResource"
       ]
