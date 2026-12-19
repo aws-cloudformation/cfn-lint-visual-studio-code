@@ -1,0 +1,248 @@
+{
+  "typeName": "AWS::ResilienceHubV2::TestTemplate",
+  "description": "Creates a custom test template that defines the fault injection actions and the evaluation criteria for a resilience test. The resource represents the template and its latest version: creating it creates version 1, and changing the evaluation criteria or the actions creates a new version.",
+  "additionalProperties": false,
+  "properties": {
+    "TestTemplateArn": {
+      "type": "string",
+      "description": "The ARN of the test template.",
+      "markdownDescription": "The ARN of the test template.\n\n---\n\nRequired: No  \nType: String  \nPattern: ^arn:(aws|aws-cn|aws-iso|aws-iso-[a-z]{1}|aws-us-gov):[A-Za-z0-9][A-Za-z0-9_/.-]{0,62}:([a-z]{2}-((iso[a-z]{0,1}-)|(gov-)){0,1}[a-z]+-[0-9]):[0-9]{12}:[A-Za-z0-9/][A-Za-z0-9:_/+.-]{0,1023}$  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "Name": {
+      "type": "string",
+      "description": "The name of the test template. It must be unique in the account.",
+      "minLength": 2,
+      "maxLength": 60,
+      "markdownDescription": "The name of the test template. It must be unique in the account.\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 2  \nMaximum Length: 60  \nPattern: ^[A-Za-z0-9][A-Za-z0-9_\\-]{1,59}$  \nUpdate requires: Replacement\n"
+    },
+    "Description": {
+      "type": "string",
+      "description": "The description of the test template.",
+      "maxLength": 500,
+      "markdownDescription": "The description of the test template.\n\n---\n\nRequired: No  \nType: String  \nMaximum Length: 500  \nUpdate requires: No interruption\n"
+    },
+    "VersionDescription": {
+      "type": "string",
+      "description": "A note on the template's latest version. It can't be set when the template is created, because version 1 has no note. Setting or changing it in a stack update creates a new version.",
+      "maxLength": 500,
+      "markdownDescription": "A note on the template's latest version. It can't be set when the template is created, because version 1 has no note. Setting or changing it in a stack update creates a new version.\n\n---\n\nRequired: No  \nType: String  \nMaximum Length: 500  \nUpdate requires: No interruption\n"
+    },
+    "TestBoundary": {
+      "type": "string",
+      "description": "The boundary of the tests created from the template.",
+      "enum": [
+        "AVAILABILITY_ZONE",
+        "REGION",
+        "MULTI_REGION"
+      ],
+      "markdownDescription": "The boundary of the tests created from the template.\n\n---\n\nRequired: Yes  \nType: String  \nAllowed Values: AVAILABILITY_ZONE | REGION | MULTI_REGION  \nUpdate requires: Replacement\n"
+    },
+    "EvaluationCriteria": {
+      "type": "string",
+      "description": "How a test run created from the template is evaluated.",
+      "enum": [
+        "RTO",
+        "SUSTAINED_HEALTH"
+      ],
+      "markdownDescription": "How a test run created from the template is evaluated.\n\n---\n\nRequired: Yes  \nType: String  \nAllowed Values: RTO | SUSTAINED_HEALTH  \nUpdate requires: No interruption\n"
+    },
+    "Actions": {
+      "type": "array",
+      "description": "The fault injection actions the template runs.",
+      "minItems": 1,
+      "maxItems": 10,
+      "insertionOrder": false,
+      "items": {
+        "$ref": "#/definitions/Action"
+      },
+      "markdownDescription": "The fault injection actions the template runs.\n\n---\n\nRequired: Yes  \nType: Array  \nUpdate requires: No interruption\n"
+    },
+    "SharingEnabled": {
+      "type": "boolean",
+      "description": "Whether the template is shared with the accounts of the organization. Only the management account or the delegated administrator can enable sharing.",
+      "default": false,
+      "markdownDescription": "Whether the template is shared with the accounts of the organization. Only the management account or the delegated administrator can enable sharing.\n\n---\n\nRequired: No  \nType: Boolean  \nUpdate requires: No interruption\n"
+    },
+    "Tags": {
+      "type": "array",
+      "description": "Tags assigned to the test template.",
+      "maxItems": 50,
+      "insertionOrder": false,
+      "items": {
+        "$ref": "#/definitions/Tag"
+      },
+      "markdownDescription": "Tags assigned to the test template.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
+    },
+    "Version": {
+      "type": "string",
+      "description": "The number of the template's latest version.",
+      "markdownDescription": "The number of the template's latest version.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "CreatedAt": {
+      "type": "string",
+      "description": "The timestamp when the test template was created.",
+      "format": "date-time",
+      "markdownDescription": "The timestamp when the test template was created.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\nRead only property: Yes"
+    }
+  },
+  "definitions": {
+    "Action": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ActionName": {
+          "type": "string",
+          "description": "A name for the action, unique within the template.",
+          "minLength": 1,
+          "maxLength": 255,
+          "markdownDescription": "A name for the action, unique within the template.\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 255  \nPattern: ^\\S{1,255}$  \nUpdate requires: No interruption\n"
+        },
+        "ActionId": {
+          "type": "string",
+          "description": "The AWS FIS action ID, for example aws:ec2:stop-instances.",
+          "minLength": 1,
+          "maxLength": 255,
+          "markdownDescription": "The AWS FIS action ID, for example aws:ec2:stop-instances.\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 255  \nPattern: ^\\S{1,255}$  \nUpdate requires: No interruption\n"
+        },
+        "Parameters": {
+          "type": "object",
+          "description": "The AWS FIS action parameters.",
+          "maxProperties": 60,
+          "additionalProperties": false,
+          "patternProperties": {
+            "^\\S{1,255}$": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024,
+              "markdownDescription": "\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 1024  \nUpdate requires: No interruption\n"
+            }
+          },
+          "markdownDescription": "The AWS FIS action parameters.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+        },
+        "StartAfter": {
+          "type": "array",
+          "description": "The names of the actions that must finish before this action starts.",
+          "maxItems": 9,
+          "insertionOrder": false,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "markdownDescription": "\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 255  \nPattern: ^\\S{1,255}$  \nUpdate requires: No interruption\n"
+          },
+          "markdownDescription": "The names of the actions that must finish before this action starts.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "ActionName",
+        "ActionId"
+      ],
+      "markdownDescription": "\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "Tag": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Key": {
+          "type": "string",
+          "description": "The tag key.",
+          "minLength": 1,
+          "maxLength": 128,
+          "markdownDescription": "The tag key.\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 128  \nUpdate requires: No interruption\n"
+        },
+        "Value": {
+          "type": "string",
+          "description": "The tag value.",
+          "minLength": 0,
+          "maxLength": 256,
+          "markdownDescription": "The tag value.\n\n---\n\nRequired: Yes  \nType: String  \nMaximum Length: 256  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "Key",
+        "Value"
+      ],
+      "markdownDescription": "\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    }
+  },
+  "required": [
+    "Name",
+    "TestBoundary",
+    "EvaluationCriteria",
+    "Actions"
+  ],
+  "primaryIdentifier": [
+    "/properties/TestTemplateArn"
+  ],
+  "readOnlyProperties": [
+    "/properties/TestTemplateArn",
+    "/properties/Version",
+    "/properties/CreatedAt"
+  ],
+  "createOnlyProperties": [
+    "/properties/Name",
+    "/properties/TestBoundary"
+  ],
+  "tagging": {
+    "taggable": true,
+    "tagOnCreate": true,
+    "tagUpdatable": true,
+    "cloudFormationSystemTags": true,
+    "tagProperty": "/properties/Tags",
+    "permissions": [
+      "resiliencehub:TagResource",
+      "resiliencehub:UntagResource",
+      "resiliencehub:ListTagsForResource"
+    ]
+  },
+  "handlers": {
+    "create": {
+      "permissions": [
+        "resiliencehub:CreateTestTemplate",
+        "resiliencehub:TagResource"
+      ]
+    },
+    "read": {
+      "permissions": [
+        "resiliencehub:GetTestTemplate"
+      ]
+    },
+    "update": {
+      "permissions": [
+        "resiliencehub:UpdateTestTemplate",
+        "resiliencehub:CreateTestTemplateVersion",
+        "resiliencehub:GetTestTemplate",
+        "resiliencehub:TagResource",
+        "resiliencehub:UntagResource"
+      ]
+    },
+    "delete": {
+      "permissions": [
+        "resiliencehub:DeleteTestTemplate"
+      ]
+    },
+    "list": {
+      "permissions": [
+        "resiliencehub:ListTestTemplates"
+      ]
+    }
+  },
+  "attributes": {
+    "TestTemplateArn": {
+      "type": "string",
+      "description": "The ARN of the test template.",
+      "markdownDescription": "The ARN of the test template.\n\n---\n\nRequired: No  \nType: String  \nPattern: ^arn:(aws|aws-cn|aws-iso|aws-iso-[a-z]{1}|aws-us-gov):[A-Za-z0-9][A-Za-z0-9_/.-]{0,62}:([a-z]{2}-((iso[a-z]{0,1}-)|(gov-)){0,1}[a-z]+-[0-9]):[0-9]{12}:[A-Za-z0-9/][A-Za-z0-9:_/+.-]{0,1023}$  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "Version": {
+      "type": "string",
+      "description": "The number of the template's latest version.",
+      "markdownDescription": "The number of the template's latest version.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "CreatedAt": {
+      "type": "string",
+      "description": "The timestamp when the test template was created.",
+      "format": "date-time",
+      "markdownDescription": "The timestamp when the test template was created.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\nRead only property: Yes"
+    }
+  }
+}

@@ -1,0 +1,713 @@
+{
+  "typeName": "AWS::CloudExtensions::ProfileEntry",
+  "description": "Resource Type definition for AWS::CloudExtensions::ProfileEntry. A Cloud Extensions profile entry binds an extension to a profile, defining which version to track and how the extension is configured for that deployment context. Each profile can have one entry per extension.",
+  "definitions": {
+    "Authentication": {
+      "description": "Controls how clients identify themselves when interacting with an extension interface. Exactly one member is set.",
+      "type": "object",
+      "properties": {
+        "None": {
+          "description": "Whether clients may interact with the extension interface without authenticating.",
+          "type": "boolean",
+          "markdownDescription": "Whether clients may interact with the extension interface without authenticating.\n\n---\n\nRequired: Conditional  \nType: Boolean  \nUpdate requires: No interruption\n"
+        },
+        "RuntimeCredentials": {
+          "description": "Clients sign their requests with SigV4 using the AWS credentials the runtime holds.",
+          "type": "object",
+          "additionalProperties": false,
+          "markdownDescription": "Clients sign their requests with SigV4 using the AWS credentials the runtime holds.\n\n---\n\nRequired: Conditional  \nUpdate requires: No interruption\n"
+        },
+        "ExtensionKey": {
+          "description": "Clients sign their requests with SigV4 using a key the service issues for the interface.",
+          "type": "object",
+          "properties": {
+            "AccessKeyId": {
+              "description": "The service-generated access key id.",
+              "type": "string",
+              "markdownDescription": "The service-generated access key id.\n\n---\n\nRequired: No  \nType: String  \nPattern: ^CXEK[A-Z0-9]{16}$  \nUpdate requires: No interruption\n"
+            },
+            "SecretKey": {
+              "description": "The secret key, supplied inline or by reference to a Secrets Manager secret. Omit it to have the service generate one.",
+              "type": "object",
+              "properties": {
+                "Literal": {
+                  "description": "The secret key value supplied inline.",
+                  "type": "string",
+                  "markdownDescription": "The secret key value supplied inline.\n\n---\n\nRequired: Conditional  \nType: String  \nPattern: ^[a-zA-Z0-9-]{16,36}$  \nUpdate requires: No interruption\n"
+                },
+                "Reference": {
+                  "description": "The ARN of a Secrets Manager secret holding the secret key.",
+                  "type": "string",
+                  "minLength": 54,
+                  "maxLength": 566,
+                  "markdownDescription": "The ARN of a Secrets Manager secret holding the secret key.\n\n---\n\nRequired: Conditional  \nType: String  \nMinimum Length: 54  \nMaximum Length: 566  \nPattern: ^arn:[a-z0-9-]+:secretsmanager:[a-z0-9-]*:[0-9]{0,12}:secret:[a-zA-Z0-9/_+=\\.@-]+$  \nUpdate requires: No interruption\n"
+                }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "Literal"
+                  ]
+                },
+                {
+                  "required": [
+                    "Reference"
+                  ]
+                }
+              ],
+              "additionalProperties": false,
+              "markdownDescription": "The secret key, supplied inline or by reference to a Secrets Manager secret. Omit it to have the service generate one.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+            }
+          },
+          "additionalProperties": false,
+          "markdownDescription": "Clients sign their requests with SigV4 using a key the service issues for the interface.\n\n---\n\nRequired: Conditional  \nUpdate requires: No interruption\n"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "None"
+          ]
+        },
+        {
+          "required": [
+            "RuntimeCredentials"
+          ]
+        },
+        {
+          "required": [
+            "ExtensionKey"
+          ]
+        }
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "Controls how clients identify themselves when interacting with an extension interface. Exactly one member is set.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "CapabilityDefinition": {
+      "description": "The definition for a requested capability. Exactly one member is set, indicating the capability type.",
+      "type": "object",
+      "properties": {
+        "Filesystem": {
+          "description": "Access to the host filesystem.",
+          "type": "object",
+          "properties": {
+            "Directory": {
+              "description": "A base directory path. If provided, grants access to this directory and its contents.",
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 255,
+              "markdownDescription": "A base directory path. If provided, grants access to this directory and its contents.\n\n---\n\nRequired: No  \nType: String  \nMaximum Length: 255  \nUpdate requires: No interruption\n"
+            },
+            "Paths": {
+              "description": "Specific file paths to grant access to.",
+              "type": "array",
+              "maxItems": 10,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255,
+                "markdownDescription": "\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 255  \nUpdate requires: No interruption\n"
+              },
+              "markdownDescription": "Specific file paths to grant access to.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
+            },
+            "AccessMode": {
+              "description": "The level of filesystem access requested.",
+              "type": "string",
+              "enum": [
+                "READ_ONLY",
+                "READ_WRITE"
+              ],
+              "markdownDescription": "The level of filesystem access requested.\n\n---\n\nRequired: Yes  \nType: String  \nAllowed Values: READ_ONLY | READ_WRITE  \nUpdate requires: No interruption\n"
+            },
+            "CreateMode": {
+              "description": "Controls the visibility of files created by the extension. Required when AccessMode is READ_WRITE.",
+              "type": "string",
+              "enum": [
+                "PRIVATE",
+                "PUBLIC"
+              ],
+              "markdownDescription": "Controls the visibility of files created by the extension. Required when AccessMode is READ_WRITE.\n\n---\n\nRequired: No  \nType: String  \nAllowed Values: PRIVATE | PUBLIC  \nUpdate requires: No interruption\n"
+            }
+          },
+          "required": [
+            "AccessMode"
+          ],
+          "additionalProperties": false,
+          "markdownDescription": "Access to the host filesystem.\n\n---\n\nRequired: Conditional  \nUpdate requires: No interruption\n"
+        },
+        "Aws": {
+          "description": "Permission to call AWS service APIs.",
+          "type": "object",
+          "properties": {
+            "Services": {
+              "description": "A map of AWS service names to the list of API operations the extension is allowed to invoke.",
+              "type": "object",
+              "minProperties": 1,
+              "maxProperties": 20,
+              "patternProperties": {
+                "^.{1,32}$": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 100,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32,
+                    "markdownDescription": "\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 32  \nUpdate requires: No interruption\n"
+                  },
+                  "markdownDescription": "\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
+                }
+              },
+              "additionalProperties": false,
+              "markdownDescription": "A map of AWS service names to the list of API operations the extension is allowed to invoke.\n\n---\n\nRequired: Yes  \nUpdate requires: No interruption\n"
+            }
+          },
+          "required": [
+            "Services"
+          ],
+          "additionalProperties": false,
+          "markdownDescription": "Permission to call AWS service APIs.\n\n---\n\nRequired: Conditional  \nUpdate requires: No interruption\n"
+        },
+        "Exec": {
+          "description": "Permission to execute a host command.",
+          "type": "object",
+          "properties": {
+            "Command": {
+              "description": "The command to execute.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512,
+              "markdownDescription": "The command to execute.\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 512  \nUpdate requires: No interruption\n"
+            },
+            "Args": {
+              "description": "Arguments passed to the command.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 50,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "markdownDescription": "\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 128  \nUpdate requires: No interruption\n"
+              },
+              "markdownDescription": "Arguments passed to the command.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
+            },
+            "TimeoutInSeconds": {
+              "description": "Maximum time in seconds the command is allowed to run before being terminated.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 10,
+              "markdownDescription": "Maximum time in seconds the command is allowed to run before being terminated.\n\n---\n\nRequired: No  \nType: Number  \nUpdate requires: No interruption\n"
+            }
+          },
+          "required": [
+            "Command"
+          ],
+          "additionalProperties": false,
+          "markdownDescription": "Permission to execute a host command.\n\n---\n\nRequired: Conditional  \nUpdate requires: No interruption\n"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "Filesystem"
+          ]
+        },
+        {
+          "required": [
+            "Aws"
+          ]
+        },
+        {
+          "required": [
+            "Exec"
+          ]
+        }
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "The definition for a requested capability. Exactly one member is set, indicating the capability type.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "InheritedAuthentication": {
+      "description": "The authentication an entry inherits. Exactly one member is set.",
+      "type": "object",
+      "properties": {
+        "None": {
+          "description": "Whether clients may interact with the extension interface without authenticating.",
+          "type": "boolean",
+          "markdownDescription": "Whether clients may interact with the extension interface without authenticating.\n\n---\n\nRequired: Conditional  \nType: Boolean  \nUpdate requires: No interruption\n"
+        },
+        "RuntimeCredentials": {
+          "description": "Clients sign their requests with SigV4 using the AWS credentials the runtime holds.",
+          "type": "object",
+          "additionalProperties": false,
+          "markdownDescription": "Clients sign their requests with SigV4 using the AWS credentials the runtime holds.\n\n---\n\nRequired: Conditional  \nUpdate requires: No interruption\n"
+        },
+        "ExtensionKey": {
+          "description": "Clients sign their requests with SigV4 using a key the service issued for the profile. The secret key is never returned.",
+          "$ref": "#/definitions/InheritedExtensionKey",
+          "markdownDescription": "Clients sign their requests with SigV4 using a key the service issued for the profile. The secret key is never returned.\n\n---\n\nRequired: Conditional  \nType:   \nUpdate requires: No interruption\n"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "None"
+          ]
+        },
+        {
+          "required": [
+            "RuntimeCredentials"
+          ]
+        },
+        {
+          "required": [
+            "ExtensionKey"
+          ]
+        }
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "The authentication an entry inherits. Exactly one member is set.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "InheritedExtensionKey": {
+      "description": "Clients sign their requests with SigV4 using a key the service issued for the profile. The secret key is never returned.",
+      "type": "object",
+      "properties": {
+        "AccessKeyId": {
+          "description": "The service-generated access key id.",
+          "type": "string",
+          "markdownDescription": "The service-generated access key id.\n\n---\n\nRequired: No  \nType: String  \nPattern: ^CXEK[A-Z0-9]{16}$  \nUpdate requires: No interruption\n"
+        }
+      },
+      "additionalProperties": false,
+      "markdownDescription": "Clients sign their requests with SigV4 using a key the service issued for the profile. The secret key is never returned.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "InheritedHttp": {
+      "description": "The defaults for HTTP interfaces.",
+      "type": "object",
+      "properties": {
+        "Authentication": {
+          "description": "The authentication inherited for HTTP interfaces.",
+          "$ref": "#/definitions/InheritedAuthentication",
+          "markdownDescription": "The authentication inherited for HTTP interfaces.\n\n---\n\nRequired: No  \nType:   \nUpdate requires: No interruption\n"
+        }
+      },
+      "additionalProperties": false,
+      "markdownDescription": "The defaults for HTTP interfaces.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "Interface": {
+      "description": "Options for one interface the extension declares.",
+      "type": "object",
+      "properties": {
+        "InterfaceId": {
+          "description": "The id of an interface the extension declares.",
+          "type": "string",
+          "markdownDescription": "The id of an interface the extension declares.\n\n---\n\nRequired: Yes  \nType: String  \nPattern: ^[a-z]([a-zA-Z0-9]{2,31})$  \nUpdate requires: No interruption\n"
+        },
+        "Http": {
+          "description": "Options for an HTTP interface.",
+          "type": "object",
+          "properties": {
+            "Authentication": {
+              "description": "How clients authenticate to the interface. When omitted, the interface uses the profile default.",
+              "$ref": "#/definitions/Authentication",
+              "markdownDescription": "How clients authenticate to the interface. When omitted, the interface uses the profile default.\n\n---\n\nRequired: No  \nType:   \nUpdate requires: No interruption\n"
+            },
+            "BasePath": {
+              "description": "The base path the service serves the interface under, one path segment without a slash.",
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 256,
+              "markdownDescription": "The base path the service serves the interface under, one path segment without a slash.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 2  \nMaximum Length: 256  \nPattern: ^[a-zA-Z0-9~-][a-zA-Z0-9._~-]*$  \nUpdate requires: No interruption\n"
+            }
+          },
+          "additionalProperties": false,
+          "markdownDescription": "Options for an HTTP interface.\n\n---\n\nRequired: Yes  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "InterfaceId",
+        "Http"
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "Options for one interface the extension declares.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "Tag": {
+      "description": "A key-value pair to associate with the profile entry.",
+      "type": "object",
+      "properties": {
+        "Key": {
+          "description": "The key of the tag.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "markdownDescription": "The key of the tag.\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 128  \nUpdate requires: No interruption\n"
+        },
+        "Value": {
+          "description": "The value of the tag.",
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 256,
+          "markdownDescription": "The value of the tag.\n\n---\n\nRequired: Yes  \nType: String  \nMaximum Length: 256  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "Key",
+        "Value"
+      ],
+      "additionalProperties": false,
+      "markdownDescription": "A key-value pair to associate with the profile entry.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    }
+  },
+  "properties": {
+    "Arn": {
+      "description": "The Amazon Resource Name (ARN) of the profile entry.",
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 1011,
+      "markdownDescription": "The Amazon Resource Name (ARN) of the profile entry.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 20  \nMaximum Length: 1011  \nPattern: ^arn:[a-z0-9-]+:cloudextensions:[a-z0-9-]*:[0-9]{0,12}:[a-z]+/[a-zA-Z0-9/_-]+$  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "Id": {
+      "description": "The service-generated profile entry identifier.",
+      "type": "string",
+      "markdownDescription": "The service-generated profile entry identifier.\n\n---\n\nRequired: No  \nType: String  \nPattern: ^[a-z0-9]{10,63}$  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "Name": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 32,
+      "description": "The name of the entry, unique within its profile. Defaults to the name of the extension.",
+      "markdownDescription": "The name of the entry, unique within its profile. Defaults to the name of the extension.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 2  \nMaximum Length: 32  \nPattern: ^[a-z][a-z0-9]+([_-][a-z0-9]+)*$  \nUpdate requires: No interruption\n"
+    },
+    "Description": {
+      "description": "A description of the entry.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "markdownDescription": "A description of the entry.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 256  \nPattern: ^[^ \\p{Cc}][^\\p{Cc}]*$  \nUpdate requires: No interruption\n"
+    },
+    "ProfileId": {
+      "description": "The identifier of the profile this entry belongs to.",
+      "type": "string",
+      "markdownDescription": "The identifier of the profile this entry belongs to.\n\n---\n\nRequired: Yes  \nType: String  \nPattern: ^[a-z0-9]{10,63}$  \nUpdate requires: Replacement\n"
+    },
+    "ProfileName": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 32,
+      "description": "The name of the profile this entry belongs to.",
+      "markdownDescription": "The name of the profile this entry belongs to.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 2  \nMaximum Length: 32  \nPattern: ^[a-z][a-z0-9]+([_-][a-z0-9]+)*$  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "ExtensionId": {
+      "description": "The identifier of the extension this entry references, in the form namespace:name, such as aws:parameterstore.",
+      "type": "string",
+      "minLength": 6,
+      "maxLength": 49,
+      "markdownDescription": "The identifier of the extension this entry references, in the form namespace:name, such as aws:parameterstore.\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 6  \nMaximum Length: 49  \nPattern: ^[a-z0-9]{3,16}:[a-z][a-z0-9]+([_-][a-z0-9]+)*$  \nUpdate requires: Replacement\n"
+    },
+    "ExtensionDisplayName": {
+      "description": "The display name of the extension this entry references.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "markdownDescription": "The display name of the extension this entry references.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 64  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "Interfaces": {
+      "description": "Options for the interfaces the extension declares, one item per interface id.",
+      "type": "array",
+      "maxItems": 10,
+      "insertionOrder": false,
+      "items": {
+        "$ref": "#/definitions/Interface"
+      },
+      "markdownDescription": "Options for the interfaces the extension declares, one item per interface id.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
+    },
+    "ExecutionRole": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 1011,
+      "description": "The IAM role the extension assumes when calling AWS services. When omitted, the entry uses the profile default.",
+      "markdownDescription": "The IAM role the extension assumes when calling AWS services. When omitted, the entry uses the profile default.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 20  \nMaximum Length: 1011  \nPattern: ^arn:[a-z0-9-]+:iam:[a-z0-9-]*:[0-9]{0,12}:role/[a-zA-Z0-9/_+=,.@-]+$  \nUpdate requires: No interruption\n"
+    },
+    "VersionPolicy": {
+      "description": "Controls which extension version this entry tracks and how it adopts new releases.",
+      "type": "object",
+      "properties": {
+        "UpdateStrategy": {
+          "description": "The update strategy to use when a new extension version is available.",
+          "type": "string",
+          "enum": [
+            "AUTOMATIC",
+            "MANUAL"
+          ],
+          "markdownDescription": "The update strategy to use when a new extension version is available.\n\n---\n\nRequired: No  \nType: String  \nAllowed Values: AUTOMATIC | MANUAL  \nUpdate requires: No interruption\n"
+        },
+        "VersionSelector": {
+          "description": "An optional version selector that constrains which extension versions are eligible.",
+          "type": "string",
+          "markdownDescription": "An optional version selector that constrains which extension versions are eligible.\n\n---\n\nRequired: No  \nType: String  \nPattern: ^(0|[1-9]\\d{0,7})(\\.[xX*](\\.[xX*])?|\\.(0|[1-9]\\d{0,7})(\\.([xX*]|0|[1-9]\\d{0,7}))?)?$  \nUpdate requires: No interruption\n"
+        }
+      },
+      "additionalProperties": false,
+      "markdownDescription": "Controls which extension version this entry tracks and how it adopts new releases.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "ResolvedVersion": {
+      "description": "The extension version the version policy selects.",
+      "type": "string",
+      "markdownDescription": "The extension version the version policy selects.\n\n---\n\nRequired: No  \nType: String  \nPattern: ^(0|[1-9]\\d{0,7})\\.(0|[1-9]\\d{0,7})\\.(0|[1-9]\\d{0,7})$  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "LatestVersion": {
+      "description": "The latest released version of the extension.",
+      "type": "string",
+      "markdownDescription": "The latest released version of the extension.\n\n---\n\nRequired: No  \nType: String  \nPattern: ^(0|[1-9]\\d{0,7})\\.(0|[1-9]\\d{0,7})\\.(0|[1-9]\\d{0,7})$  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "Settings": {
+      "description": "The setting values to use for this extension, as free-form JSON. Keys are the extension's setting ids and the values are validated against the extension's settings definitions. Not returned by the service; see EffectiveSettings.",
+      "type": "object",
+      "markdownDescription": "The setting values to use for this extension, as free-form JSON. Keys are the extension's setting ids and the values are validated against the extension's settings definitions. Not returned by the service; see EffectiveSettings.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "EffectiveSettings": {
+      "description": "The setting values in effect for this extension, including any default values applied by the service.",
+      "type": "object",
+      "markdownDescription": "The setting values in effect for this extension, including any default values applied by the service.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "Approve": {
+      "description": "The capability paths to approve. Each must name a capability the extension declares, and every required capability must be approved. The list replaces any earlier approvals.",
+      "type": "array",
+      "insertionOrder": false,
+      "maxItems": 100,
+      "items": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 128,
+        "markdownDescription": "\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 3  \nMaximum Length: 128  \nPattern: ^[a-z][a-zA-Z0-9]{2,31}(\\.([a-z][a-zA-Z0-9]{2,31}|0|[1-9][0-9]?))*$  \nUpdate requires: No interruption\n"
+      },
+      "markdownDescription": "The capability paths to approve. Each must name a capability the extension declares, and every required capability must be approved. The list replaces any earlier approvals.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
+    },
+    "Approved": {
+      "description": "A map of capability paths to their approved specifications.",
+      "type": "object",
+      "maxProperties": 100,
+      "patternProperties": {
+        "^[a-z][a-zA-Z0-9]{2,31}(\\.([a-z][a-zA-Z0-9]{2,31}|0|[1-9][0-9]?))*$": {
+          "$ref": "#/definitions/CapabilityDefinition"
+        }
+      },
+      "additionalProperties": false,
+      "markdownDescription": "A map of capability paths to their approved specifications.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "Inherited": {
+      "description": "The defaults the entry inherits from its profile.",
+      "type": "object",
+      "properties": {
+        "ExecutionRole": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 1011,
+          "description": "The execution role inherited from the profile.",
+          "markdownDescription": "The execution role inherited from the profile.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 20  \nMaximum Length: 1011  \nPattern: ^arn:[a-z0-9-]+:iam:[a-z0-9-]*:[0-9]{0,12}:role/[a-zA-Z0-9/_+=,.@-]+$  \nUpdate requires: No interruption\n"
+        },
+        "InterfaceDefaults": {
+          "description": "The interface defaults inherited from the profile.",
+          "type": "object",
+          "properties": {
+            "Http": {
+              "description": "The defaults for HTTP interfaces.",
+              "$ref": "#/definitions/InheritedHttp",
+              "markdownDescription": "The defaults for HTTP interfaces.\n\n---\n\nRequired: No  \nType:   \nUpdate requires: No interruption\n"
+            }
+          },
+          "additionalProperties": false,
+          "markdownDescription": "The interface defaults inherited from the profile.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+        }
+      },
+      "additionalProperties": false,
+      "markdownDescription": "The defaults the entry inherits from its profile.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "Tags": {
+      "description": "Tags to assign to the profile entry.",
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Tag"
+      },
+      "maxItems": 50,
+      "insertionOrder": false,
+      "markdownDescription": "Tags to assign to the profile entry.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "ProfileId",
+    "ExtensionId"
+  ],
+  "readOnlyProperties": [
+    "/properties/Arn",
+    "/properties/Id",
+    "/properties/ProfileName",
+    "/properties/ExtensionDisplayName",
+    "/properties/ResolvedVersion",
+    "/properties/LatestVersion",
+    "/properties/Approved",
+    "/properties/EffectiveSettings",
+    "/properties/Inherited",
+    "/properties/Interfaces/*/Http/BasePath",
+    "/properties/Interfaces/*/Http/Authentication/ExtensionKey/AccessKeyId"
+  ],
+  "writeOnlyProperties": [
+    "/properties/Settings",
+    "/properties/Interfaces/*/Http/Authentication/ExtensionKey/SecretKey/Literal"
+  ],
+  "createOnlyProperties": [
+    "/properties/ProfileId",
+    "/properties/ExtensionId"
+  ],
+  "primaryIdentifier": [
+    "/properties/Arn"
+  ],
+  "additionalIdentifiers": [
+    [
+      "/properties/ProfileId",
+      "/properties/Id"
+    ]
+  ],
+  "tagging": {
+    "taggable": true,
+    "tagOnCreate": true,
+    "tagUpdatable": true,
+    "cloudFormationSystemTags": true,
+    "tagProperty": "/properties/Tags",
+    "permissions": [
+      "cloudextensions:TagResource",
+      "cloudextensions:UntagResource",
+      "cloudextensions:ListTagsForResource"
+    ]
+  },
+  "handlers": {
+    "create": {
+      "permissions": [
+        "cloudextensions:CreateProfileEntry",
+        "cloudextensions:TagResource",
+        "iam:PassRole"
+      ]
+    },
+    "read": {
+      "permissions": [
+        "cloudextensions:GetProfileEntry",
+        "cloudextensions:ListTagsForResource"
+      ]
+    },
+    "update": {
+      "permissions": [
+        "cloudextensions:UpdateProfileEntry",
+        "cloudextensions:TagResource",
+        "cloudextensions:UntagResource",
+        "cloudextensions:ListTagsForResource",
+        "iam:PassRole"
+      ]
+    },
+    "delete": {
+      "permissions": [
+        "cloudextensions:DeleteProfileEntry"
+      ]
+    },
+    "list": {
+      "permissions": [
+        "cloudextensions:ListProfileEntries"
+      ],
+      "handlerSchema": {
+        "properties": {
+          "ProfileId": {
+            "type": "string",
+            "markdownDescription": "\n\n---\n\nRequired: Yes  \nType: String  \nPattern: ^[a-z0-9]{10,63}$  \nUpdate requires: No interruption\n"
+          }
+        },
+        "required": [
+          "ProfileId"
+        ]
+      }
+    }
+  },
+  "attributes": {
+    "Arn": {
+      "description": "The Amazon Resource Name (ARN) of the profile entry.",
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 1011,
+      "markdownDescription": "The Amazon Resource Name (ARN) of the profile entry.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 20  \nMaximum Length: 1011  \nPattern: ^arn:[a-z0-9-]+:cloudextensions:[a-z0-9-]*:[0-9]{0,12}:[a-z]+/[a-zA-Z0-9/_-]+$  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "Id": {
+      "description": "The service-generated profile entry identifier.",
+      "type": "string",
+      "markdownDescription": "The service-generated profile entry identifier.\n\n---\n\nRequired: No  \nType: String  \nPattern: ^[a-z0-9]{10,63}$  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "ProfileName": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 32,
+      "description": "The name of the profile this entry belongs to.",
+      "markdownDescription": "The name of the profile this entry belongs to.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 2  \nMaximum Length: 32  \nPattern: ^[a-z][a-z0-9]+([_-][a-z0-9]+)*$  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "ExtensionDisplayName": {
+      "description": "The display name of the extension this entry references.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "markdownDescription": "The display name of the extension this entry references.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 64  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "ResolvedVersion": {
+      "description": "The extension version the version policy selects.",
+      "type": "string",
+      "markdownDescription": "The extension version the version policy selects.\n\n---\n\nRequired: No  \nType: String  \nPattern: ^(0|[1-9]\\d{0,7})\\.(0|[1-9]\\d{0,7})\\.(0|[1-9]\\d{0,7})$  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "LatestVersion": {
+      "description": "The latest released version of the extension.",
+      "type": "string",
+      "markdownDescription": "The latest released version of the extension.\n\n---\n\nRequired: No  \nType: String  \nPattern: ^(0|[1-9]\\d{0,7})\\.(0|[1-9]\\d{0,7})\\.(0|[1-9]\\d{0,7})$  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "EffectiveSettings": {
+      "description": "The setting values in effect for this extension, including any default values applied by the service.",
+      "type": "object",
+      "markdownDescription": "The setting values in effect for this extension, including any default values applied by the service.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "Approved": {
+      "description": "A map of capability paths to their approved specifications.",
+      "type": "object",
+      "maxProperties": 100,
+      "patternProperties": {
+        "^[a-z][a-zA-Z0-9]{2,31}(\\.([a-z][a-zA-Z0-9]{2,31}|0|[1-9][0-9]?))*$": {
+          "$ref": "#/definitions/CapabilityDefinition"
+        }
+      },
+      "additionalProperties": false,
+      "markdownDescription": "A map of capability paths to their approved specifications.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "Inherited": {
+      "description": "The defaults the entry inherits from its profile.",
+      "type": "object",
+      "properties": {
+        "ExecutionRole": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 1011,
+          "description": "The execution role inherited from the profile.",
+          "markdownDescription": "The execution role inherited from the profile.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 20  \nMaximum Length: 1011  \nPattern: ^arn:[a-z0-9-]+:iam:[a-z0-9-]*:[0-9]{0,12}:role/[a-zA-Z0-9/_+=,.@-]+$  \nUpdate requires: No interruption\n"
+        },
+        "InterfaceDefaults": {
+          "description": "The interface defaults inherited from the profile.",
+          "type": "object",
+          "properties": {
+            "Http": {
+              "description": "The defaults for HTTP interfaces.",
+              "$ref": "#/definitions/InheritedHttp",
+              "markdownDescription": "The defaults for HTTP interfaces.\n\n---\n\nRequired: No  \nType:   \nUpdate requires: No interruption\n"
+            }
+          },
+          "additionalProperties": false,
+          "markdownDescription": "The interface defaults inherited from the profile.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+        }
+      },
+      "additionalProperties": false,
+      "markdownDescription": "The defaults the entry inherits from its profile.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\nRead only property: Yes"
+    }
+  }
+}
