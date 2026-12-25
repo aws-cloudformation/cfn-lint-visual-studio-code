@@ -69,9 +69,95 @@
       "maxLength": 64,
       "type": "string",
       "markdownDescription": "The unique identifier assigned to the SAML provider\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 22  \nMaximum Length: 64  \nPattern: [A-Z0-9]+  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "ContextProvider": {
+      "description": "The context provider configuration for the SAML provider, used to map claims from the identity provider assertion into trusted context.",
+      "$ref": "#/definitions/ContextProvider",
+      "markdownDescription": "The context provider configuration for the SAML provider, used to map claims from the identity provider assertion into trusted context.\n\n---\n\nRequired: No  \nType:   \nUpdate requires: No interruption\n"
+    },
+    "IdentityCenterInstanceArn": {
+      "description": "The Amazon Resource Name (ARN) of the IAM Identity Center instance to associate with the SAML provider.",
+      "minLength": 10,
+      "maxLength": 1224,
+      "type": "string",
+      "markdownDescription": "The Amazon Resource Name (ARN) of the IAM Identity Center instance to associate with the SAML provider.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 10  \nMaximum Length: 1224  \nUpdate requires: No interruption\n"
+    },
+    "IdentityStoreArn": {
+      "description": "The Amazon Resource Name (ARN) of the identity store associated with the IAM Identity Center instance. This is derived and read-only.",
+      "minLength": 62,
+      "maxLength": 93,
+      "type": "string",
+      "markdownDescription": "The Amazon Resource Name (ARN) of the identity store associated with the IAM Identity Center instance. This is derived and read-only.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 62  \nMaximum Length: 93  \nUpdate requires: No interruption\nRead only property: Yes"
     }
   },
   "definitions": {
+    "ContextProvider": {
+      "description": "The context provider configuration for the SAML provider (Trusted Context Injection).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "SubjectSourceKey": {
+          "description": "The source key from the identity provider assertion used to derive the subject.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "markdownDescription": "The source key from the identity provider assertion used to derive the subject.\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 128  \nUpdate requires: No interruption\n"
+        },
+        "SubjectTypeValue": {
+          "description": "The static subject type value. Mutually exclusive with SubjectTypeSourceKey. An empty value is treated as absent.",
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128,
+          "markdownDescription": "The static subject type value. Mutually exclusive with SubjectTypeSourceKey. An empty value is treated as absent.\n\n---\n\nRequired: No  \nType: String  \nMaximum Length: 128  \nUpdate requires: No interruption\n"
+        },
+        "SubjectTypeSourceKey": {
+          "description": "The source key from the identity provider assertion used to derive the subject type. Mutually exclusive with SubjectTypeValue.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "markdownDescription": "The source key from the identity provider assertion used to derive the subject type. Mutually exclusive with SubjectTypeValue.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 128  \nUpdate requires: No interruption\n"
+        },
+        "KeyDefinitionList": {
+          "description": "A list of source-to-target key mappings, up to 10. Order is not significant.",
+          "type": "array",
+          "insertionOrder": false,
+          "items": {
+            "$ref": "#/definitions/ContextProviderKeyDefinition"
+          },
+          "maxItems": 10,
+          "markdownDescription": "A list of source-to-target key mappings, up to 10. Order is not significant.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "SubjectSourceKey"
+      ],
+      "markdownDescription": "The context provider configuration for the SAML provider (Trusted Context Injection).\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "ContextProviderKeyDefinition": {
+      "description": "A source-to-target key mapping for the context provider.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "SourceKey": {
+          "description": "The source key in the identity provider assertion.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "markdownDescription": "The source key in the identity provider assertion.\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 128  \nUpdate requires: No interruption\n"
+        },
+        "TargetKey": {
+          "description": "The target key to map the source key to.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "markdownDescription": "The target key to map the source key to.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 128  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "SourceKey"
+      ],
+      "markdownDescription": "A source-to-target key mapping for the context provider.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
     "Tag": {
       "description": "A key-value pair to associate with a resource.",
       "type": "object",
@@ -131,7 +217,8 @@
   ],
   "readOnlyProperties": [
     "/properties/Arn",
-    "/properties/SamlProviderUUID"
+    "/properties/SamlProviderUUID",
+    "/properties/IdentityStoreArn"
   ],
   "writeOnlyProperties": [
     "/properties/AddPrivateKey",
@@ -145,7 +232,8 @@
       "permissions": [
         "iam:CreateSAMLProvider",
         "iam:GetSAMLProvider",
-        "iam:TagSAMLProvider"
+        "iam:TagSAMLProvider",
+        "sso:ListInstances"
       ]
     },
     "read": {
@@ -159,7 +247,8 @@
         "iam:GetSAMLProvider",
         "iam:TagSAMLProvider",
         "iam:ListSAMLProviderTags",
-        "iam:UntagSAMLProvider"
+        "iam:UntagSAMLProvider",
+        "sso:ListInstances"
       ]
     },
     "delete": {
@@ -200,6 +289,13 @@
       "maxLength": 64,
       "type": "string",
       "markdownDescription": "The unique identifier assigned to the SAML provider\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 22  \nMaximum Length: 64  \nPattern: [A-Z0-9]+  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "IdentityStoreArn": {
+      "description": "The Amazon Resource Name (ARN) of the identity store associated with the IAM Identity Center instance. This is derived and read-only.",
+      "minLength": 62,
+      "maxLength": 93,
+      "type": "string",
+      "markdownDescription": "The Amazon Resource Name (ARN) of the identity store associated with the IAM Identity Center instance. This is derived and read-only.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 62  \nMaximum Length: 93  \nUpdate requires: No interruption\nRead only property: Yes"
     }
   }
 }
