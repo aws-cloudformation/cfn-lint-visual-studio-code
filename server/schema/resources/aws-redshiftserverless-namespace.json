@@ -138,6 +138,48 @@
       ],
       "additionalProperties": false,
       "markdownDescription": "\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "SystemTableIntegration": {
+      "description": "Publishes Amazon Redshift system tables to Amazon S3 Tables. Remove this property to stop publishing. Data already published is kept.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "SystemTables": {
+          "description": "The SYS_* system tables to publish, for example sys_query_history. Use [\"all\"] on its own to publish every supported system table, including ones added later. This list is the full set: on each stack update, tables turned on outside the template are turned off, and listed tables turned off outside the template are turned back on.",
+          "type": "array",
+          "insertionOrder": false,
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "markdownDescription": "\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nPattern: ^([Aa][Ll][Ll]|[Ss][Yy][Ss]_[A-Za-z0-9_]+)$  \nUpdate requires: No interruption\n"
+          },
+          "markdownDescription": "The SYS_* system tables to publish, for example sys_query_history. Use [\"all\"] on its own to publish every supported system table, including ones added later. This list is the full set: on each stack update, tables turned on outside the template are turned off, and listed tables turned off outside the template are turned back on.\n\n---\n\nRequired: Yes  \nType: Array  \nUpdate requires: No interruption\n"
+        },
+        "Granularity": {
+          "description": "Where published rows are stored. namespace (default) gives this namespace its own tables. account shares tables with other data warehouses in the same account and Region.",
+          "type": "string",
+          "enum": [
+            "namespace",
+            "account"
+          ],
+          "markdownDescription": "Where published rows are stored. namespace (default) gives this namespace its own tables. account shares tables with other data warehouses in the same account and Region.\n\n---\n\nRequired: No  \nType: String  \nAllowed Values: namespace | account  \nUpdate requires: No interruption\n"
+        },
+        "KmsKeyId": {
+          "description": "The AWS KMS key ARN or ID used to encrypt the published tables. Defaults to Amazon S3 managed keys (SSE-S3). This can't be changed after the tables exist. A key ID and the ARN of the same key count as the same value; an alias does not. The key policy must allow the Redshift system tables service (systemtables.redshift.amazonaws.com) and S3 Tables maintenance (maintenance.s3tables.amazonaws.com) to use the key.",
+          "type": "string",
+          "markdownDescription": "The AWS KMS key ARN or ID used to encrypt the published tables. Defaults to Amazon S3 managed keys (SSE-S3). This can't be changed after the tables exist. A key ID and the ARN of the same key count as the same value; an alias does not. The key policy must allow the Redshift system tables service (systemtables.redshift.amazonaws.com) and S3 Tables maintenance (maintenance.s3tables.amazonaws.com) to use the key.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\n"
+        },
+        "S3TableNamespace": {
+          "description": "The S3 Tables namespace that holds the published tables.",
+          "type": "string",
+          "markdownDescription": "The S3 Tables namespace that holds the published tables.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "SystemTables"
+      ],
+      "markdownDescription": "Publishes Amazon Redshift system tables to Amazon S3 Tables. Remove this property to stop publishing. Data already published is kept.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\nRead only property: Yes"
     }
   },
   "properties": {
@@ -196,6 +238,9 @@
       "maxItems": 16,
       "minItems": 0,
       "markdownDescription": "The collection of log types to be exported provided by the customer. Should only be one of the three supported log types: userlog, useractivitylog and connectionlog\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
+    },
+    "SystemTableIntegration": {
+      "$ref": "#/definitions/SystemTableIntegration"
     },
     "ManageAdminPassword": {
       "description": "If true, Amazon Redshift uses AWS Secrets Manager to manage the namespace's admin credentials. You can't use adminUserPassword if manageAdminPassword is true. If manageAdminPassword is false or not set, Amazon Redshift uses adminUserPassword for the admin user account's password.",
@@ -285,14 +330,16 @@
     "/properties/Namespace/IamRoles",
     "/properties/Namespace/LogExports",
     "/properties/Namespace/Status",
-    "/properties/Namespace/CreationDate"
+    "/properties/Namespace/CreationDate",
+    "/properties/SystemTableIntegration/S3TableNamespace"
   ],
   "writeOnlyProperties": [
     "/properties/AdminUserPassword",
     "/properties/FinalSnapshotName",
     "/properties/FinalSnapshotRetentionPeriod",
     "/properties/ManageAdminPassword",
-    "/properties/RedshiftIdcApplicationArn"
+    "/properties/RedshiftIdcApplicationArn",
+    "/properties/SystemTableIntegration/KmsKeyId"
   ],
   "createOnlyProperties": [
     "/properties/NamespaceName"
@@ -329,7 +376,11 @@
         "secretsmanager:CreateSecret",
         "secretsmanager:TagResource",
         "secretsmanager:RotateSecret",
-        "secretsmanager:DescribeSecret"
+        "secretsmanager:DescribeSecret",
+        "redshift-serverless:UpdateNamespace",
+        "s3tables:CreateTableBucket",
+        "s3tables:PutTableBucketEncryption",
+        "s3tables:PutTableBucketPolicy"
       ]
     },
     "read": {
@@ -374,7 +425,10 @@
         "secretsmanager:RotateSecret",
         "secretsmanager:DescribeSecret",
         "secretsmanager:UpdateSecret",
-        "secretsmanager:DeleteSecret"
+        "secretsmanager:DeleteSecret",
+        "s3tables:CreateTableBucket",
+        "s3tables:PutTableBucketEncryption",
+        "s3tables:PutTableBucketPolicy"
       ]
     },
     "delete": {

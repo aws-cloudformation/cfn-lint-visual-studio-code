@@ -21,11 +21,7 @@
     },
     "UserDesignation": {
       "type": "string",
-      "enum": [
-        "PROJECT_OWNER",
-        "PROJECT_CONTRIBUTOR"
-      ],
-      "markdownDescription": "\n\n---\n\nRequired: No  \nType: String  \nAllowed Values: PROJECT_OWNER | PROJECT_CONTRIBUTOR  \nUpdate requires: No interruption\n"
+      "markdownDescription": "\n\n---\n\nRequired: No  \nType: String  \nPattern: ^[a-zA-Z0-9_-]{1,36}$  \nUpdate requires: No interruption\n"
     },
     "ProjectMembershipAssignment": {
       "type": "object",
@@ -36,6 +32,10 @@
         },
         "Designation": {
           "$ref": "#/definitions/UserDesignation"
+        },
+        "UserCreatedDesignationId": {
+          "type": "string",
+          "markdownDescription": "\n\n---\n\nRequired: No  \nType: String  \nPattern: ^[a-zA-Z0-9_-]{1,36}$  \nUpdate requires: No interruption\n"
         }
       },
       "required": [
@@ -52,6 +52,10 @@
           "type": "string",
           "markdownDescription": "\n\n---\n\nRequired: No  \nType: String  \nPattern: ^[a-zA-Z0-9_-]{1,36}$  \nUpdate requires: No interruption\n"
         },
+        "EnvironmentBlueprintId": {
+          "type": "string",
+          "markdownDescription": "\n\n---\n\nRequired: No  \nType: String  \nPattern: ^[a-zA-Z0-9_-]{1,36}$  \nUpdate requires: No interruption\n"
+        },
         "EnvironmentConfigurationName": {
           "type": "string",
           "maxLength": 64,
@@ -64,6 +68,9 @@
             "$ref": "#/definitions/EnvironmentParameter"
           },
           "markdownDescription": "\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
+        },
+        "EnvironmentResolvedAccount": {
+          "$ref": "#/definitions/EnvironmentResolvedAccount"
         }
       },
       "additionalProperties": false,
@@ -142,13 +149,12 @@
         },
         "SourceAccountPoolId": {
           "type": "string",
-          "markdownDescription": "\n\n---\n\nRequired: Yes  \nType: String  \nPattern: ^[a-zA-Z0-9_-]{1,36}$  \nUpdate requires: No interruption\n"
+          "markdownDescription": "\n\n---\n\nRequired: No  \nType: String  \nPattern: ^[a-zA-Z0-9_-]{1,36}$  \nUpdate requires: No interruption\n"
         }
       },
       "required": [
         "AwsAccountId",
-        "RegionName",
-        "SourceAccountPoolId"
+        "RegionName"
       ],
       "additionalProperties": false,
       "markdownDescription": "\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
@@ -294,9 +300,9 @@
       "markdownDescription": "The name of the Amazon DataZone project.\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 64  \nPattern: ^[\\w -]+$  \nUpdate requires: No interruption\n"
     },
     "ProjectProfileId": {
-      "description": "The project profile ID.",
+      "description": "The project profile ID. Removing this property on update disassociates the project from its project profile. Adding it to, or changing it on, an existing project replaces the project.",
       "type": "string",
-      "markdownDescription": "The project profile ID.\n\n---\n\nRequired: No  \nType: String  \nPattern: ^[a-zA-Z0-9_-]{1,36}$  \nUpdate requires: Replacement\n"
+      "markdownDescription": "The project profile ID. Removing this property on update disassociates the project from its project profile. Adding it to, or changing it on, an existing project replaces the project.\n\n---\n\nRequired: No  \nType: String  \nPattern: ^[a-zA-Z0-9_-]{1,36}$  \nUpdate requires: Some interruptions\n"
     },
     "ProjectProfileVersion": {
       "description": "The project profile version to which the project should be updated. You can only specify the following string for this parameter: latest.",
@@ -367,8 +373,10 @@
     "/properties/DomainId",
     "/properties/Id"
   ],
+  "conditionalCreateOnlyProperties": [
+    "/properties/ProjectProfileId"
+  ],
   "createOnlyProperties": [
-    "/properties/ProjectProfileId",
     "/properties/DomainIdentifier",
     "/properties/MembershipAssignments",
     "/properties/ProjectCategory",
