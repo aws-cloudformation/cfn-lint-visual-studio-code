@@ -144,6 +144,16 @@
       "type": "integer",
       "description": "The port that the target control agent uses to communicate the available capacity of targets to the load balancer.",
       "markdownDescription": "The port that the target control agent uses to communicate the available capacity of targets to the load balancer.\n\n---\n\nRequired: No  \nType: Integer  \nUpdate requires: No interruption\n"
+    },
+    "QuicCidEncryptionEnabled": {
+      "type": "boolean",
+      "description": "Indicates whether QUIC CID encryption is enabled for the target group. Applies to QUIC and TCP_QUIC target groups only. Set at target group creation and can't be changed afterward.",
+      "markdownDescription": "Indicates whether QUIC CID encryption is enabled for the target group. Applies to QUIC and TCP_QUIC target groups only. Set at target group creation and can't be changed afterward.\n\n---\n\nRequired: No  \nType: Boolean  \nUpdate requires: Replacement\n"
+    },
+    "QuicCidEncryption": {
+      "$ref": "#/definitions/QuicCidEncryption",
+      "description": "The QUIC CID encryption state for the target group. Present only when encryption is enabled.",
+      "markdownDescription": "The QUIC CID encryption state for the target group. Present only when encryption is enabled.\n\n---\n\nRequired: No  \nType:   \nUpdate requires: No interruption\nRead only property: Yes"
     }
   },
   "definitions": {
@@ -231,6 +241,23 @@
         "Key"
       ],
       "markdownDescription": "\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "QuicCidEncryption": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "SecretArn": {
+          "type": "string",
+          "description": "The ARN of the ELB-managed Secrets Manager secret that holds the QUIC CID encryption key.",
+          "markdownDescription": "The ARN of the ELB-managed Secrets Manager secret that holds the QUIC CID encryption key.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\n"
+        },
+        "SecretStatus": {
+          "type": "string",
+          "description": "The status of the ELB-managed secret. The possible values are active and impaired.",
+          "markdownDescription": "The status of the ELB-managed secret. The possible values are active and impaired.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\n"
+        }
+      },
+      "markdownDescription": "\n\n---\n\nRequired: No  \nUpdate requires: No interruption\nRead only property: Yes"
     }
   },
   "createOnlyProperties": [
@@ -240,7 +267,8 @@
     "/properties/Name",
     "/properties/VpcId",
     "/properties/Protocol",
-    "/properties/IpAddressType"
+    "/properties/IpAddressType",
+    "/properties/QuicCidEncryptionEnabled"
   ],
   "primaryIdentifier": [
     "/properties/TargetGroupArn"
@@ -249,7 +277,12 @@
     "/properties/LoadBalancerArns",
     "/properties/TargetGroupArn",
     "/properties/TargetGroupName",
-    "/properties/TargetGroupFullName"
+    "/properties/TargetGroupFullName",
+    "/properties/QuicCidEncryption/SecretArn",
+    "/properties/QuicCidEncryption/SecretStatus"
+  ],
+  "writeOnlyProperties": [
+    "/properties/QuicCidEncryptionEnabled"
   ],
   "tagging": {
     "taggable": true,
@@ -260,7 +293,8 @@
     "permissions": [
       "elasticloadbalancing:AddTags",
       "elasticloadbalancing:DescribeTags",
-      "elasticloadbalancing:RemoveTags"
+      "elasticloadbalancing:RemoveTags",
+      "ec2:DescribeVpcs"
     ]
   },
   "handlers": {
@@ -271,7 +305,9 @@
         "elasticloadbalancing:RegisterTargets",
         "elasticloadbalancing:ModifyTargetGroupAttributes",
         "elasticloadbalancing:DescribeTargetHealth",
-        "elasticloadbalancing:AddTags"
+        "elasticloadbalancing:AddTags",
+        "ec2:DescribeVpcs",
+        "secretsmanager:CreateSecret"
       ]
     },
     "delete": {
@@ -302,7 +338,8 @@
         "elasticloadbalancing:DescribeTargetHealth",
         "elasticloadbalancing:DeregisterTargets",
         "elasticloadbalancing:AddTags",
-        "elasticloadbalancing:RemoveTags"
+        "elasticloadbalancing:RemoveTags",
+        "ec2:DescribeVpcs"
       ]
     }
   },

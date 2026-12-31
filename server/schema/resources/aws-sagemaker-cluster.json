@@ -9,7 +9,7 @@
     "tagOnCreate": true,
     "tagUpdatable": true,
     "tagProperty": "/properties/Tags",
-    "cloudFormationSystemTags": false
+    "cloudFormationSystemTags": true
   },
   "typeName": "AWS::SageMaker::Cluster",
   "readOnlyProperties": [
@@ -18,7 +18,8 @@
     "/properties/ClusterStatus",
     "/properties/FailureMessage",
     "/properties/InstanceGroups/*/CurrentCount",
-    "/properties/RestrictedInstanceGroups/*/CurrentCount"
+    "/properties/RestrictedInstanceGroups/*/CurrentCount",
+    "/properties/InstanceGroups/*/AutoPatchConfig/PatchSchedule/NextPatchDate"
   ],
   "description": "Resource Type definition for AWS::SageMaker::Cluster",
   "createOnlyProperties": [
@@ -30,10 +31,6 @@
     "/properties/ClusterArn"
   ],
   "required": [],
-  "conditionalCreateOnlyProperties": [
-    "/properties/InstanceGroups/*/CustomMetadata",
-    "/properties/RestrictedInstanceGroups/*/CustomMetadata"
-  ],
   "handlers": {
     "read": {
       "permissions": [
@@ -113,6 +110,9 @@
       "/properties/ClusterName"
     ]
   ],
+  "writeOnlyProperties": [
+    "/properties/InstanceGroups/*/DeploymentConfig"
+  ],
   "additionalProperties": false,
   "definitions": {
     "ClusterOrchestratorEksConfig": {
@@ -130,6 +130,48 @@
         "ClusterArn"
       ],
       "markdownDescription": "Specifies parameter(s) related to EKS as orchestrator, e.g. the EKS cluster nodes will attach to,\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "ClusterAccountingDatabase": {
+      "description": "External MySQL-compatible accounting database that a Slurm cluster's slurmdbd connects to. Database credentials are supplied out-of-band through the referenced Secrets Manager secret. Supported only with Continuous node provisioning.",
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "SecretArn": {
+          "minLength": 20,
+          "description": "ARN of the Secrets Manager secret holding the database credentials.",
+          "type": "string",
+          "maxLength": 2048,
+          "markdownDescription": "ARN of the Secrets Manager secret holding the database credentials.\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 20  \nMaximum Length: 2048  \nUpdate requires: No interruption\n"
+        },
+        "Endpoint": {
+          "minLength": 1,
+          "description": "Hostname or endpoint of the accounting database, such as an RDS endpoint.",
+          "type": "string",
+          "maxLength": 255,
+          "markdownDescription": "Hostname or endpoint of the accounting database, such as an RDS endpoint.\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 255  \nPattern: ^(?=.{1,255}$)([a-zA-Z0-9]([a-zA-Z0-9\\-]{0,61}[a-zA-Z0-9])?)(\\.[a-zA-Z0-9]([a-zA-Z0-9\\-]{0,61}[a-zA-Z0-9])?)*$  \nUpdate requires: No interruption\n"
+        },
+        "Port": {
+          "default": 3306,
+          "description": "TCP port of the accounting database. Defaults to 3306 when omitted.",
+          "maximum": 65535,
+          "type": "integer",
+          "minimum": 1,
+          "markdownDescription": "TCP port of the accounting database. Defaults to 3306 when omitted.\n\n---\n\nRequired: No  \nType: Integer  \nUpdate requires: No interruption\n"
+        },
+        "Name": {
+          "default": "slurm_acct_db",
+          "minLength": 1,
+          "description": "Name of the accounting database schema. Defaults to slurm_acct_db when omitted.",
+          "type": "string",
+          "maxLength": 64,
+          "markdownDescription": "Name of the accounting database schema. Defaults to slurm_acct_db when omitted.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 64  \nPattern: ^[a-zA-Z0-9$_]+$  \nUpdate requires: No interruption\n"
+        }
+      },
+      "required": [
+        "Endpoint",
+        "SecretArn"
+      ],
+      "markdownDescription": "External MySQL-compatible accounting database that a Slurm cluster's slurmdbd connects to. Database credentials are supplied out-of-band through the referenced Secrets Manager secret. Supported only with Continuous node provisioning.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
     },
     "RollingUpdatePolicy": {
       "description": "The policy that SageMaker uses when updating the AMI versions of the cluster.",
@@ -249,6 +291,19 @@
         "Subnets"
       ],
       "markdownDescription": "Specifies an Amazon Virtual Private Cloud (VPC) that your SageMaker jobs, hosted models, and compute resources have access to. You can control access to and from your resources by configuring a VPC.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "PatchSchedule": {
+      "description": "The schedule configuration for automatic patching.",
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "NextPatchDate": {
+          "description": "The date and time of the next scheduled patch, set by the system when a patch AMI is detected.",
+          "type": "string",
+          "markdownDescription": "The date and time of the next scheduled patch, set by the system when a patch AMI is detected.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\n"
+        }
+      },
+      "markdownDescription": "The schedule configuration for automatic patching.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
     },
     "ClusterKubernetesTaint": {
       "description": "A Kubernetes taint to apply to cluster nodes.",
@@ -380,6 +435,30 @@
       },
       "markdownDescription": "Specifies the capacity requirements configuration for an instance group\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
     },
+    "DrainPolicy": {
+      "description": "Specifies how pods are evicted from an instance before it is patched with the DrainFirst strategy. Valid only when PatchingStrategy is DrainFirst.",
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "OnDrainTimeout": {
+          "description": "The action to take if the pods on an instance don't drain within DrainTimeoutInSeconds. Skip leaves the instance on the previous AMI version. Force deletes the remaining pods without respecting Pod Disruption Budgets, and then patches the instance. The default is Skip.",
+          "type": "string",
+          "enum": [
+            "Skip",
+            "Force"
+          ],
+          "markdownDescription": "The action to take if the pods on an instance don't drain within DrainTimeoutInSeconds. Skip leaves the instance on the previous AMI version. Force deletes the remaining pods without respecting Pod Disruption Budgets, and then patches the instance. The default is Skip.\n\n---\n\nRequired: No  \nType: String  \nAllowed Values: Skip | Force  \nUpdate requires: No interruption\n"
+        },
+        "DrainTimeoutInSeconds": {
+          "description": "The maximum time, in seconds, to wait for the pods on an instance to drain. The default is 3600 (1 hour).",
+          "maximum": 5400,
+          "type": "integer",
+          "minimum": 0,
+          "markdownDescription": "The maximum time, in seconds, to wait for the pods on an instance to drain. The default is 3600 (1 hour).\n\n---\n\nRequired: No  \nType: Integer  \nUpdate requires: No interruption\n"
+        }
+      },
+      "markdownDescription": "Specifies how pods are evicted from an instance before it is patched with the DrainFirst strategy. Valid only when PatchingStrategy is DrainFirst.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
     "ImageId": {
       "minLength": 7,
       "description": "AMI Id to be used for launching EC2 instances - HyperPodPublicAmiId or CustomAmiId",
@@ -454,6 +533,43 @@
       "type": "string",
       "markdownDescription": "The instance type of the instance group of a SageMaker HyperPod cluster.\n\n---\n\nRequired: No  \nType: String  \nUpdate requires: No interruption\n"
     },
+    "AutoPatchConfig": {
+      "description": "The configuration for automatic patching of the instance group. Enables workload-aware, patch-level AMI updates.",
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "PatchingStrategy": {
+          "description": "The patching strategy that determines when and how instances are patched. WhenIdle patches instances as they become idle. WhenAllIdle patches all instances when they are all idle. DrainFirst evicts the running pods and then patches instances in batches; it requires MaximumBatchSize in DeploymentConfig and is available only for clusters that use Amazon EKS as the orchestrator.",
+          "type": "string",
+          "enum": [
+            "WhenIdle",
+            "WhenAllIdle",
+            "DrainFirst"
+          ],
+          "markdownDescription": "The patching strategy that determines when and how instances are patched. WhenIdle patches instances as they become idle. WhenAllIdle patches all instances when they are all idle. DrainFirst evicts the running pods and then patches instances in batches; it requires MaximumBatchSize in DeploymentConfig and is available only for clusters that use Amazon EKS as the orchestrator.\n\n---\n\nRequired: Yes  \nType: String  \nAllowed Values: WhenIdle | WhenAllIdle | DrainFirst  \nUpdate requires: No interruption\n"
+        },
+        "IdleWaitWindowInSeconds": {
+          "description": "The maximum time, in seconds, that automatic patching waits for instances to become idle after a scheduled patch starts. Applies only to the WhenIdle and WhenAllIdle strategies. The default is 86400 (24 hours).",
+          "maximum": 2160000,
+          "type": "integer",
+          "minimum": 3600,
+          "markdownDescription": "The maximum time, in seconds, that automatic patching waits for instances to become idle after a scheduled patch starts. Applies only to the WhenIdle and WhenAllIdle strategies. The default is 86400 (24 hours).\n\n---\n\nRequired: No  \nType: Integer  \nUpdate requires: No interruption\n"
+        },
+        "DrainPolicy": {
+          "$ref": "#/definitions/DrainPolicy"
+        },
+        "PatchSchedule": {
+          "$ref": "#/definitions/PatchSchedule"
+        },
+        "DeploymentConfig": {
+          "$ref": "#/definitions/DeploymentConfig"
+        }
+      },
+      "required": [
+        "PatchingStrategy"
+      ],
+      "markdownDescription": "The configuration for automatic patching of the instance group. Enables workload-aware, patch-level AMI updates.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
     "ClusterOrchestratorSlurmConfig": {
       "description": "Specifies parameter(s) related to Slurm as orchestrator.",
       "additionalProperties": false,
@@ -468,6 +584,9 @@
             "Merge"
           ],
           "markdownDescription": "The strategy for managing Slurm configuration on the cluster.\n\n---\n\nRequired: No  \nType: String  \nAllowed Values: Overwrite | Managed | Merge  \nUpdate requires: No interruption\n"
+        },
+        "AccountingDatabase": {
+          "$ref": "#/definitions/ClusterAccountingDatabase"
         }
       },
       "markdownDescription": "Specifies parameter(s) related to Slurm as orchestrator.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
@@ -484,9 +603,10 @@
       "type": "string",
       "enum": [
         "InstanceStress",
-        "InstanceConnectivity"
+        "InstanceConnectivity",
+        "MultiNodeTrainingValidation"
       ],
-      "markdownDescription": "The type of deep health check(s) to be performed on the instances in the SageMaker HyperPod cluster instance group.\n\n---\n\nRequired: No  \nType: String  \nAllowed Values: InstanceStress | InstanceConnectivity  \nUpdate requires: No interruption\n"
+      "markdownDescription": "The type of deep health check(s) to be performed on the instances in the SageMaker HyperPod cluster instance group.\n\n---\n\nRequired: No  \nType: String  \nAllowed Values: InstanceStress | InstanceConnectivity | MultiNodeTrainingValidation  \nUpdate requires: No interruption\n"
     },
     "SharedEnvironmentConfig": {
       "description": "The shared environment configuration for restricted instance groups that use cluster-level shared FSx Lustre storage.",
@@ -579,7 +699,7 @@
       "items": {
         "$ref": "#/definitions/ClusterInstanceGroup"
       },
-      "markdownDescription": "The instance groups of the SageMaker HyperPod cluster.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: Some interruptions\nRead only property: Yes"
+      "markdownDescription": "The instance groups of the SageMaker HyperPod cluster.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\nRead only property: Yes"
     },
     "ClusterRestrictedInstanceGroupsList": {
       "minItems": 1,
@@ -589,7 +709,7 @@
       "items": {
         "$ref": "#/definitions/ClusterRestrictedInstanceGroup"
       },
-      "markdownDescription": "The restricted instance groups of the SageMaker HyperPod cluster.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: Some interruptions\nRead only property: Yes"
+      "markdownDescription": "The restricted instance groups of the SageMaker HyperPod cluster.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\nRead only property: Yes"
     },
     "ClusterKubernetesConfig": {
       "description": "Kubernetes configuration for cluster nodes including labels and taints.",
@@ -816,6 +936,21 @@
         },
         "InstanceType": {
           "$ref": "#/definitions/InstanceType"
+        },
+        "DeploymentConfig": {
+          "description": "The deployment configuration that SageMaker uses to update the instance group when its ImageId or ImageReleaseVersion changes in a stack update. It is passed to the UpdateClusterSoftware call, which then updates instances in batches and can roll back on CloudWatch alarms. Without it, all instances in the group are updated at once. Instance groups whose AMI changes in the same stack update must use the same DeploymentConfig. Not applied when the cluster or instance group is created.",
+          "$ref": "#/definitions/DeploymentConfig",
+          "markdownDescription": "The deployment configuration that SageMaker uses to update the instance group when its ImageId or ImageReleaseVersion changes in a stack update. It is passed to the UpdateClusterSoftware call, which then updates instances in batches and can roll back on CloudWatch alarms. Without it, all instances in the group are updated at once. Instance groups whose AMI changes in the same stack update must use the same DeploymentConfig. Not applied when the cluster or instance group is created.\n\n---\n\nRequired: No  \nType:   \nUpdate requires: No interruption\n"
+        },
+        "AutoPatchConfig": {
+          "$ref": "#/definitions/AutoPatchConfig"
+        },
+        "ImageReleaseVersion": {
+          "minLength": 5,
+          "description": "The version of the HyperPod-managed AMI for the instance group, in semantic version format MAJOR.MINOR.PATCH (for example, 1.2.3). Supported only for EKS-orchestrated clusters. If omitted at creation, the latest available version is used (or the version of an existing same-architecture instance group when adding a group). Changing this value on an existing instance group triggers a software update via UpdateClusterSoftware. Automatic patching (AutoPatchConfig) and out-of-band software updates can advance the running version past this value; CloudFormation does not revert such changes and may report the property as drifted. Only an explicit change to this value in the template triggers an update.",
+          "type": "string",
+          "maxLength": 64,
+          "markdownDescription": "The version of the HyperPod-managed AMI for the instance group, in semantic version format MAJOR.MINOR.PATCH (for example, 1.2.3). Supported only for EKS-orchestrated clusters. If omitted at creation, the latest available version is used (or the version of an existing same-architecture instance group when adding a group). Changing this value on an existing instance group triggers a software update via UpdateClusterSoftware. Automatic patching (AutoPatchConfig) and out-of-band software updates can advance the running version past this value; CloudFormation does not revert such changes and may report the property as drifted. Only an explicit change to this value in the template triggers an update.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 5  \nMaximum Length: 64  \nPattern: ^[0-9]+\\.[0-9]+\\.[0-9]+$  \nUpdate requires: No interruption\n"
         },
         "ExecutionRole": {
           "$ref": "#/definitions/ExecutionRole"
