@@ -51,6 +51,14 @@
         "DefaultSubscriptionStatus": {
           "type": "string",
           "markdownDescription": "\n\n---\n\nRequired: Yes  \nType: String  \nUpdate requires: No interruption\n"
+        },
+        "SubscriptionManagement": {
+          "description": "Specifies whether Amazon SES manages subscriptions for the topic. If the value is DISABLED, Amazon SES doesn't add an unsubscribe link or unsubscribe headers for the topic to your emails, and doesn't check subscriptions to the topic before it sends. If you don't specify a value, Amazon SES manages subscriptions. You can't change this value for an existing topic. If a topic is DISABLED and your template doesn't specify DISABLED, updates to the contact list and their rollbacks fail.",
+          "type": "string",
+          "enum": [
+            "DISABLED"
+          ],
+          "markdownDescription": "Specifies whether Amazon SES manages subscriptions for the topic. If the value is DISABLED, Amazon SES doesn't add an unsubscribe link or unsubscribe headers for the topic to your emails, and doesn't check subscriptions to the topic before it sends. If you don't specify a value, Amazon SES manages subscriptions. You can't change this value for an existing topic. If a topic is DISABLED and your template doesn't specify DISABLED, updates to the contact list and their rollbacks fail.\n\n---\n\nRequired: No  \nType: String  \nAllowed Values: DISABLED  \nUpdate requires: No interruption\n"
         }
       },
       "required": [
@@ -75,7 +83,7 @@
       "markdownDescription": "The description of the contact list.\n\n---\n\nRequired: No  \nType: String  \nMaximum Length: 500  \nUpdate requires: No interruption\n"
     },
     "Topics": {
-      "description": "The topics associated with the contact list.",
+      "description": "The topics associated with the contact list. You can't remove a topic that a configuration set uses in its ContactListOptions.",
       "type": "array",
       "insertionOrder": false,
       "items": {
@@ -83,7 +91,27 @@
       },
       "minItems": 0,
       "maxItems": 20,
-      "markdownDescription": "The topics associated with the contact list.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
+      "markdownDescription": "The topics associated with the contact list. You can't remove a topic that a configuration set uses in its ContactListOptions.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
+    },
+    "AttributesSchema": {
+      "description": "The contact attributes schema of the contact list. The schema maps each attribute name to its type: STRING, NUMBER, BOOLEAN, or DATE. An attribute name can't start with ses: or be *. To remove the schema, remove this property. An attribute that you add, or whose type you change, is PENDING until Amazon SES indexes the existing contacts. While any attribute is PENDING, an update that changes the schema retries for up to 90 minutes and then fails.",
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 20,
+      "patternProperties": {
+        ".*": {
+          "type": "string",
+          "enum": [
+            "STRING",
+            "NUMBER",
+            "BOOLEAN",
+            "DATE"
+          ],
+          "markdownDescription": "\n\n---\n\nRequired: No  \nType: String  \nAllowed Values: STRING | NUMBER | BOOLEAN | DATE  \nUpdate requires: No interruption\n"
+        }
+      },
+      "additionalProperties": false,
+      "markdownDescription": "The contact attributes schema of the contact list. The schema maps each attribute name to its type: STRING, NUMBER, BOOLEAN, or DATE. An attribute name can't start with ses: or be *. To remove the schema, remove this property. An attribute that you add, or whose type you change, is PENDING until Amazon SES indexes the existing contacts. While any attribute is PENDING, an update that changes the schema retries for up to 90 minutes and then fails.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
     },
     "Tags": {
       "description": "The tags (keys and values) associated with the contact list.",

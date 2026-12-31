@@ -1,0 +1,642 @@
+{
+  "typeName": "AWS::ObservabilityAdmin::Connector",
+  "description": "Creates a CloudWatch Observability Admin connector, which collects telemetry from another cloud provider into CloudWatch.",
+  "sourceUrl": "https://github.com/aws-cloudformation/aws-cloudformation-rpdk.git",
+  "tagging": {
+    "taggable": true,
+    "tagOnCreate": true,
+    "tagUpdatable": true,
+    "cloudFormationSystemTags": true,
+    "tagProperty": "/properties/Tags",
+    "permissions": [
+      "observabilityadmin:TagResource",
+      "observabilityadmin:UntagResource",
+      "observabilityadmin:ListTagsForResource"
+    ]
+  },
+  "definitions": {
+    "Tag": {
+      "type": "object",
+      "description": "A key-value pair to associate with a resource",
+      "properties": {
+        "Key": {
+          "type": "string",
+          "description": "The key name of the tag.",
+          "minLength": 1,
+          "maxLength": 128,
+          "markdownDescription": "The key name of the tag.\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 128  \nUpdate requires: No interruption\n"
+        },
+        "Value": {
+          "type": "string",
+          "description": "The value for the tag.",
+          "minLength": 0,
+          "maxLength": 256,
+          "markdownDescription": "The value for the tag.\n\n---\n\nRequired: Yes  \nType: String  \nMaximum Length: 256  \nUpdate requires: No interruption\n"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "Key",
+        "Value"
+      ],
+      "markdownDescription": "A key-value pair to associate with a resource\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "ConnectorConfiguration": {
+      "type": "object",
+      "description": "The provider-specific configuration of the connector.",
+      "properties": {
+        "Azure": {
+          "$ref": "#/definitions/AzureConnectorConfiguration"
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "Azure"
+          ]
+        }
+      ],
+      "markdownDescription": "The provider-specific configuration of the connector.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "AzureConnectorConfiguration": {
+      "type": "object",
+      "description": "The Azure tenant and application the connector authenticates as.",
+      "properties": {
+        "TenantIdentifier": {
+          "type": "string",
+          "description": "The Azure tenant ID.",
+          "minLength": 36,
+          "maxLength": 36,
+          "markdownDescription": "The Azure tenant ID.\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 36  \nMaximum Length: 36  \nPattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$  \nUpdate requires: No interruption\n"
+        },
+        "ClientIdentifier": {
+          "type": "string",
+          "description": "The client ID of the Azure application.",
+          "minLength": 36,
+          "maxLength": 36,
+          "markdownDescription": "The client ID of the Azure application.\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 36  \nMaximum Length: 36  \nPattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$  \nUpdate requires: No interruption\n"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "TenantIdentifier",
+        "ClientIdentifier"
+      ],
+      "markdownDescription": "The Azure tenant and application the connector authenticates as.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "TelemetryManifest": {
+      "type": "object",
+      "description": "Which Azure telemetry the connector collects, and the Azure infrastructure that carries it.",
+      "properties": {
+        "Source": {
+          "$ref": "#/definitions/TelemetryManifestSource"
+        },
+        "Infrastructure": {
+          "$ref": "#/definitions/TelemetryManifestInfrastructure"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "Source"
+      ],
+      "markdownDescription": "Which Azure telemetry the connector collects, and the Azure infrastructure that carries it.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "TelemetryManifestSource": {
+      "type": "object",
+      "description": "The telemetry sources.",
+      "properties": {
+        "Azure": {
+          "type": "array",
+          "description": "The Azure telemetry types to collect and the scope to collect them from.",
+          "insertionOrder": false,
+          "items": {
+            "$ref": "#/definitions/AzureScopeItem"
+          },
+          "minItems": 1,
+          "maxItems": 100,
+          "markdownDescription": "The Azure telemetry types to collect and the scope to collect them from.\n\n---\n\nRequired: Conditional  \nType: Array  \nUpdate requires: No interruption\n"
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "Azure"
+          ]
+        }
+      ],
+      "markdownDescription": "The telemetry sources.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "AzureScopeItem": {
+      "type": "object",
+      "description": "A set of Azure telemetry types and the scope to collect them from.",
+      "properties": {
+        "TelemetryTypes": {
+          "type": "array",
+          "description": "The Azure telemetry types.",
+          "insertionOrder": false,
+          "items": {
+            "type": "string",
+            "enum": [
+              "ResourceLogs",
+              "Metrics",
+              "FlowLogs"
+            ],
+            "markdownDescription": "\n\n---\n\nRequired: No  \nType: String  \nAllowed Values: ResourceLogs | Metrics | FlowLogs  \nUpdate requires: No interruption\n"
+          },
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 3,
+          "markdownDescription": "The Azure telemetry types.\n\n---\n\nRequired: Yes  \nType: Array  \nUpdate requires: No interruption\n"
+        },
+        "Scope": {
+          "$ref": "#/definitions/AzureScope"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "TelemetryTypes",
+        "Scope"
+      ],
+      "markdownDescription": "A set of Azure telemetry types and the scope to collect them from.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "AzureScope": {
+      "type": "object",
+      "description": "The Azure resources to collect telemetry from.",
+      "properties": {
+        "Subscriptions": {
+          "$ref": "#/definitions/AzureSubscriptionScope"
+        },
+        "Regions": {
+          "type": "array",
+          "description": "The Azure regions.",
+          "insertionOrder": false,
+          "items": {
+            "type": "string",
+            "description": "An Azure region name, for example eastus.",
+            "minLength": 1,
+            "maxLength": 64,
+            "markdownDescription": "An Azure region name, for example eastus.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 64  \nPattern: ^[a-z0-9]+$  \nUpdate requires: No interruption\n"
+          },
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 100,
+          "markdownDescription": "The Azure regions.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
+        },
+        "ResourceTypes": {
+          "type": "array",
+          "description": "The Azure resource types.",
+          "insertionOrder": false,
+          "items": {
+            "type": "string",
+            "description": "An Azure resource type, for example Microsoft.Storage/storageAccounts.",
+            "minLength": 1,
+            "maxLength": 256,
+            "markdownDescription": "An Azure resource type, for example Microsoft.Storage/storageAccounts.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 256  \nPattern: ^[A-Za-z0-9]+\\.[A-Za-z0-9]+/[A-Za-z0-9/]+$  \nUpdate requires: No interruption\n"
+          },
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 100,
+          "markdownDescription": "The Azure resource types.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
+        },
+        "TagFilters": {
+          "type": "array",
+          "description": "Azure resource tag filters.",
+          "insertionOrder": false,
+          "items": {
+            "$ref": "#/definitions/TagFilter"
+          },
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 50,
+          "markdownDescription": "Azure resource tag filters.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
+        },
+        "Resources": {
+          "type": "array",
+          "description": "Specific Azure resources, grouped by region.",
+          "insertionOrder": false,
+          "items": {
+            "$ref": "#/definitions/AzureResourceIdScope"
+          },
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 100,
+          "markdownDescription": "Specific Azure resources, grouped by region.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
+        }
+      },
+      "additionalProperties": false,
+      "markdownDescription": "The Azure resources to collect telemetry from.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "AzureSubscriptionScope": {
+      "type": "object",
+      "description": "All subscriptions, or a list of subscription IDs.",
+      "additionalProperties": false,
+      "properties": {
+        "All": {
+          "type": "object",
+          "description": "Every subscription the connector can access.",
+          "additionalProperties": false,
+          "markdownDescription": "Every subscription the connector can access.\n\n---\n\nRequired: Conditional  \nUpdate requires: No interruption\n"
+        },
+        "Ids": {
+          "type": "array",
+          "description": "The subscription IDs.",
+          "insertionOrder": false,
+          "items": {
+            "type": "string",
+            "description": "An Azure subscription ID.",
+            "minLength": 36,
+            "maxLength": 36,
+            "markdownDescription": "An Azure subscription ID.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 36  \nMaximum Length: 36  \nPattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$  \nUpdate requires: No interruption\n"
+          },
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 1000,
+          "markdownDescription": "The subscription IDs.\n\n---\n\nRequired: Conditional  \nType: Array  \nUpdate requires: No interruption\n"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "All"
+          ]
+        },
+        {
+          "required": [
+            "Ids"
+          ]
+        }
+      ],
+      "markdownDescription": "All subscriptions, or a list of subscription IDs.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "TagFilter": {
+      "type": "object",
+      "description": "Matches Azure resources that have a tag key with one of the values.",
+      "properties": {
+        "Key": {
+          "type": "string",
+          "description": "The tag key.",
+          "minLength": 1,
+          "maxLength": 512,
+          "markdownDescription": "The tag key.\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 512  \nPattern: ^[^<>%&\\\\?/${}'\"`\\u0000-\\u001F\\u007F]+$  \nUpdate requires: No interruption\n"
+        },
+        "Values": {
+          "type": "array",
+          "description": "The tag values.",
+          "insertionOrder": false,
+          "items": {
+            "type": "string",
+            "description": "A tag value.",
+            "minLength": 0,
+            "maxLength": 256,
+            "markdownDescription": "A tag value.\n\n---\n\nRequired: No  \nType: String  \nMaximum Length: 256  \nPattern: ^[^${}'\"`\\\\<>\\u0000-\\u001F\\u007F]*$  \nUpdate requires: No interruption\n"
+          },
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 50,
+          "markdownDescription": "The tag values.\n\n---\n\nRequired: Yes  \nType: Array  \nUpdate requires: No interruption\n"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "Key",
+        "Values"
+      ],
+      "markdownDescription": "Matches Azure resources that have a tag key with one of the values.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "AzureResourceIdScope": {
+      "type": "object",
+      "description": "Azure resources in one region.",
+      "properties": {
+        "Region": {
+          "type": "string",
+          "description": "An Azure region name, for example eastus.",
+          "minLength": 1,
+          "maxLength": 64,
+          "markdownDescription": "An Azure region name, for example eastus.\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 64  \nPattern: ^[a-z0-9]+$  \nUpdate requires: No interruption\n"
+        },
+        "ResourceIds": {
+          "type": "array",
+          "description": "The Azure resource IDs.",
+          "insertionOrder": false,
+          "items": {
+            "type": "string",
+            "description": "An Azure resource ID.",
+            "minLength": 1,
+            "maxLength": 1024,
+            "markdownDescription": "An Azure resource ID.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 1024  \nPattern: ^/[sS][uU][bB][sS][cC][rR][iI][pP][tT][iI][oO][nN][sS]/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(/[rR][eE][sS][oO][uU][rR][cC][eE][gG][rR][oO][uU][pP][sS]/[^/${}'\"`\\\\<>%&?#\\s\\u0000-\\u001F\\u007F]+)?/[pP][rR][oO][vV][iI][dD][eE][rR][sS]/[A-Za-z0-9.]+/[^/${}'\"`\\\\<>%&?#\\s\\u0000-\\u001F\\u007F]+(/[^/${}'\"`\\\\<>%&?#\\s\\u0000-\\u001F\\u007F]+)*$  \nUpdate requires: No interruption\n"
+          },
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 1000,
+          "markdownDescription": "The Azure resource IDs.\n\n---\n\nRequired: Yes  \nType: Array  \nUpdate requires: No interruption\n"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "Region",
+        "ResourceIds"
+      ],
+      "markdownDescription": "Azure resources in one region.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "TelemetryManifestInfrastructure": {
+      "type": "object",
+      "description": "The Azure infrastructure for the telemetry.",
+      "properties": {
+        "Azure": {
+          "$ref": "#/definitions/AzureInfrastructure"
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "Azure"
+          ]
+        }
+      ],
+      "markdownDescription": "The Azure infrastructure for the telemetry.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "AzureInfrastructure": {
+      "type": "object",
+      "description": "The Azure infrastructure that carries the telemetry.",
+      "properties": {
+        "SubscriptionId": {
+          "type": "string",
+          "description": "An Azure subscription ID.",
+          "minLength": 36,
+          "maxLength": 36,
+          "markdownDescription": "An Azure subscription ID.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 36  \nMaximum Length: 36  \nPattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$  \nUpdate requires: No interruption\n"
+        },
+        "EventHubs": {
+          "type": "array",
+          "description": "The Event Hubs configuration.",
+          "insertionOrder": false,
+          "items": {
+            "$ref": "#/definitions/AzureEventHubConfiguration"
+          },
+          "minItems": 1,
+          "maxItems": 1,
+          "markdownDescription": "The Event Hubs configuration.\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
+        },
+        "FlowLogs": {
+          "$ref": "#/definitions/AzureFlowLogsInfrastructure"
+        }
+      },
+      "additionalProperties": false,
+      "markdownDescription": "The Azure infrastructure that carries the telemetry.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "AzureEventHubConfiguration": {
+      "type": "object",
+      "description": "An Azure Event Hubs namespace configuration.",
+      "properties": {
+        "Tier": {
+          "type": "string",
+          "description": "The Event Hubs tier.",
+          "enum": [
+            "Standard",
+            "Premium"
+          ],
+          "markdownDescription": "The Event Hubs tier.\n\n---\n\nRequired: Yes  \nType: String  \nAllowed Values: Standard | Premium  \nUpdate requires: No interruption\n"
+        },
+        "PartitionCount": {
+          "type": "integer",
+          "description": "The number of partitions.",
+          "minimum": 1,
+          "maximum": 100,
+          "markdownDescription": "The number of partitions.\n\n---\n\nRequired: Yes  \nType: Integer  \nUpdate requires: No interruption\n"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "Tier",
+        "PartitionCount"
+      ],
+      "markdownDescription": "An Azure Event Hubs namespace configuration.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "AzureFlowLogsInfrastructure": {
+      "type": "object",
+      "description": "Where Azure flow logs are stored.",
+      "additionalProperties": false,
+      "properties": {
+        "CustomerManaged": {
+          "type": "object",
+          "description": "Flow logs in storage accounts you manage.",
+          "properties": {
+            "StorageAccounts": {
+              "type": "array",
+              "description": "The storage accounts, grouped by region.",
+              "insertionOrder": false,
+              "items": {
+                "$ref": "#/definitions/AzureFlowLogStorageAccountScope"
+              },
+              "uniqueItems": true,
+              "minItems": 1,
+              "maxItems": 100,
+              "markdownDescription": "The storage accounts, grouped by region.\n\n---\n\nRequired: Yes  \nType: Array  \nUpdate requires: No interruption\n"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "StorageAccounts"
+          ],
+          "markdownDescription": "Flow logs in storage accounts you manage.\n\n---\n\nRequired: Conditional  \nUpdate requires: No interruption\n"
+        },
+        "AwsManaged": {
+          "type": "object",
+          "description": "Flow logs in storage that AWS manages.",
+          "properties": {
+            "RetentionDays": {
+              "type": "integer",
+              "description": "How many days to keep the flow logs.",
+              "minimum": 1,
+              "maximum": 365,
+              "markdownDescription": "How many days to keep the flow logs.\n\n---\n\nRequired: Yes  \nType: Integer  \nUpdate requires: No interruption\n"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "RetentionDays"
+          ],
+          "markdownDescription": "Flow logs in storage that AWS manages.\n\n---\n\nRequired: Conditional  \nUpdate requires: No interruption\n"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "CustomerManaged"
+          ]
+        },
+        {
+          "required": [
+            "AwsManaged"
+          ]
+        }
+      ],
+      "markdownDescription": "Where Azure flow logs are stored.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    },
+    "AzureFlowLogStorageAccountScope": {
+      "type": "object",
+      "description": "Flow log storage accounts in one region.",
+      "properties": {
+        "Region": {
+          "type": "string",
+          "description": "An Azure region name, for example eastus.",
+          "minLength": 1,
+          "maxLength": 64,
+          "markdownDescription": "An Azure region name, for example eastus.\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 64  \nPattern: ^[a-z0-9]+$  \nUpdate requires: No interruption\n"
+        },
+        "StorageAccountIds": {
+          "type": "array",
+          "description": "The storage account resource IDs.",
+          "insertionOrder": false,
+          "items": {
+            "type": "string",
+            "description": "An Azure storage account resource ID.",
+            "minLength": 1,
+            "maxLength": 1024,
+            "markdownDescription": "An Azure storage account resource ID.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 1024  \nPattern: ^/[sS][uU][bB][sS][cC][rR][iI][pP][tT][iI][oO][nN][sS]/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/[rR][eE][sS][oO][uU][rR][cC][eE][gG][rR][oO][uU][pP][sS]/[^/${}'\"`\\\\<>%&?#\\s\\u0000-\\u001F\\u007F]+/[pP][rR][oO][vV][iI][dD][eE][rR][sS]/[mM][iI][cC][rR][oO][sS][oO][fF][tT]\\.[sS][tT][oO][rR][aA][gG][eE]/[sS][tT][oO][rR][aA][gG][eE][aA][cC][cC][oO][uU][nN][tT][sS]/[a-z0-9]{3,24}$  \nUpdate requires: No interruption\n"
+          },
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 100,
+          "markdownDescription": "The storage account resource IDs.\n\n---\n\nRequired: Yes  \nType: Array  \nUpdate requires: No interruption\n"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "Region",
+        "StorageAccountIds"
+      ],
+      "markdownDescription": "Flow log storage accounts in one region.\n\n---\n\nRequired: No  \nUpdate requires: No interruption\n"
+    }
+  },
+  "properties": {
+    "Name": {
+      "type": "string",
+      "description": "The name of the connector.",
+      "minLength": 1,
+      "maxLength": 256,
+      "markdownDescription": "The name of the connector.\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 1  \nMaximum Length: 256  \nPattern: ^[a-zA-Z][a-zA-Z0-9\\-_.]*$  \nUpdate requires: Replacement\n"
+    },
+    "ConnectorConfiguration": {
+      "$ref": "#/definitions/ConnectorConfiguration"
+    },
+    "RoleArn": {
+      "type": "string",
+      "description": "The ARN of the IAM role the connector uses.",
+      "minLength": 20,
+      "maxLength": 1011,
+      "markdownDescription": "The ARN of the IAM role the connector uses.\n\n---\n\nRequired: Yes  \nType: String  \nMinimum Length: 20  \nMaximum Length: 1011  \nPattern: ^arn:aws([a-z0-9\\-]+)?:([a-zA-Z0-9\\-]+):([a-z0-9\\-]+)?:([0-9]{12})?:(.+)$  \nUpdate requires: Replacement\n"
+    },
+    "TelemetryManifest": {
+      "$ref": "#/definitions/TelemetryManifest"
+    },
+    "Tags": {
+      "type": "array",
+      "description": "An array of key-value pairs to apply to this resource",
+      "insertionOrder": false,
+      "items": {
+        "$ref": "#/definitions/Tag"
+      },
+      "uniqueItems": true,
+      "markdownDescription": "An array of key-value pairs to apply to this resource\n\n---\n\nRequired: No  \nType: Array  \nUpdate requires: No interruption\n"
+    },
+    "Arn": {
+      "type": "string",
+      "description": "The ARN of the connector.",
+      "minLength": 1,
+      "maxLength": 1011,
+      "markdownDescription": "The ARN of the connector.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 1011  \nPattern: ^arn:aws(-[a-z]+)*:observabilityadmin:[a-z]{2,4}(-[a-z]+)+-[0-9]{1,2}:[0-9]{12}:connector/[a-z]+/[0-9a-z]{1,25}$  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "Provider": {
+      "type": "string",
+      "description": "The cloud provider of the connector.",
+      "enum": [
+        "AZURE"
+      ],
+      "markdownDescription": "The cloud provider of the connector.\n\n---\n\nRequired: No  \nType: String  \nAllowed Values: AZURE  \nUpdate requires: No interruption\nRead only property: Yes"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "Name",
+    "ConnectorConfiguration",
+    "RoleArn"
+  ],
+  "createOnlyProperties": [
+    "/properties/Name",
+    "/properties/ConnectorConfiguration",
+    "/properties/RoleArn"
+  ],
+  "readOnlyProperties": [
+    "/properties/Arn",
+    "/properties/Provider"
+  ],
+  "primaryIdentifier": [
+    "/properties/Arn"
+  ],
+  "handlers": {
+    "create": {
+      "permissions": [
+        "observabilityadmin:CreateConnector",
+        "observabilityadmin:GetConnector",
+        "observabilityadmin:DeleteConnector",
+        "observabilityadmin:PutConnectorTelemetryManifest",
+        "observabilityadmin:GetConnectorTelemetryManifest",
+        "observabilityadmin:TagResource",
+        "observabilityadmin:ListTagsForResource",
+        "iam:PassRole"
+      ]
+    },
+    "read": {
+      "permissions": [
+        "observabilityadmin:GetConnector",
+        "observabilityadmin:GetConnectorTelemetryManifest",
+        "observabilityadmin:ListTagsForResource",
+        "observabilityadmin:ListConnectors"
+      ]
+    },
+    "update": {
+      "permissions": [
+        "observabilityadmin:GetConnector",
+        "observabilityadmin:PutConnectorTelemetryManifest",
+        "observabilityadmin:GetConnectorTelemetryManifest",
+        "observabilityadmin:TagResource",
+        "observabilityadmin:UntagResource",
+        "observabilityadmin:ListTagsForResource",
+        "observabilityadmin:ListConnectors"
+      ]
+    },
+    "delete": {
+      "permissions": [
+        "observabilityadmin:DeleteConnector",
+        "observabilityadmin:GetConnector",
+        "observabilityadmin:ListConnectors"
+      ]
+    },
+    "list": {
+      "permissions": [
+        "observabilityadmin:ListConnectors"
+      ]
+    }
+  },
+  "attributes": {
+    "Arn": {
+      "type": "string",
+      "description": "The ARN of the connector.",
+      "minLength": 1,
+      "maxLength": 1011,
+      "markdownDescription": "The ARN of the connector.\n\n---\n\nRequired: No  \nType: String  \nMinimum Length: 1  \nMaximum Length: 1011  \nPattern: ^arn:aws(-[a-z]+)*:observabilityadmin:[a-z]{2,4}(-[a-z]+)+-[0-9]{1,2}:[0-9]{12}:connector/[a-z]+/[0-9a-z]{1,25}$  \nUpdate requires: No interruption\nRead only property: Yes"
+    },
+    "Provider": {
+      "type": "string",
+      "description": "The cloud provider of the connector.",
+      "enum": [
+        "AZURE"
+      ],
+      "markdownDescription": "The cloud provider of the connector.\n\n---\n\nRequired: No  \nType: String  \nAllowed Values: AZURE  \nUpdate requires: No interruption\nRead only property: Yes"
+    }
+  }
+}
